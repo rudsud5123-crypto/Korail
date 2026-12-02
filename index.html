@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>승무 앱 미리보기</title>
+  <style>
+    :root {
+      --bg: #0f1217;
+      --surface: #181c24;
+      --surface-2: #212733;
+      --surface-3: #2a3140;
+      --border: #2f3849;
+      --text: #f3f6fa;
+      --text-sub: #b4bece;
+      --text-muted: #9aa6b8;
+      --primary: #4f8cff;
+      --primary-soft: rgba(79, 140, 255, 0.16);
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --nav-h: 68px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #edf2fa;
+      --surface-3: #e2e9f5;
+      --border: #d0dae8;
+      --text: #111827;
+      --text-sub: #374151;
+      --text-muted: #4b5563;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.11);
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preview-banner {
+      background: linear-gradient(90deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 7px 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 14px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      transform: scale(0.97);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1.08fr 0.92fr;
+        align-items: start;
+      }
+    }
+
+    /* Clock & Weather */
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-line {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .live-clock {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .weather-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: right;
+    }
+
+    .weather-main {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .weather-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Dia Card */
+    .dia-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dia-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .tag.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .tag.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .countdown-box {
+      background: linear-gradient(135deg, rgba(79, 140, 255, 0.22), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(79, 140, 255, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .countdown-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .countdown-val {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .time-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .time-cell.highlight {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .time-cell-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .time-cell-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .time-cell.highlight .time-cell-val {
+      font-size: 27px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .emergency-banner {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(220, 38, 38, 0.14));
+      border: 1.5px solid var(--danger);
+      border-radius: 16px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .menu-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .menu-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 13px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-tile:active {
+      background: var(--surface-2);
+    }
+
+    .menu-icon {
+      font-size: 24px;
+    }
+
+    .menu-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .menu-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .seg-tab {
+      min-height: 44px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .dia-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Timeline */
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+
+    .timeline-time {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Accordion */
+    .acc-group {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .acc-head {
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .acc-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .sub-group {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .sub-head {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rule-item-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .rule-item-btn:active {
+      background: var(--surface-2);
+    }
+
+    /* Emergency Dial */
+    .dial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dial-card {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 12px;
+      min-height: 76px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.35);
+    }
+
+    .dial-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .dial-sub {
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+
+    .step-row:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Checklist */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      margin-bottom: 10px;
+      cursor: pointer;
+      min-height: 58px;
+    }
+
+    .check-row.done {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .check-row.done .check-box {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .congrats-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(56, 189, 248, 0.16));
+      border: 1.5px solid var(--ok);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .nav-btn {
+      min-height: 54px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-sub);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-btn.emerg {
+      color: var(--danger);
+    }
+
+    .nav-btn.emerg.active {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .nav-ico {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    textarea.input {
+      min-height: 150px;
+      padding: 14px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .muted {
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">🚆 디자인 토론용 수정본 · 예시 데이터만 포함 (개인정보 없음)</div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="backBtn" class="back-btn" type="button" style="display:none;" aria-label="뒤로 가기">‹ 뒤로</button>
+        <div class="brand-title" id="pageTitle">🚆 승무 비서</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="다크모드 전환">🌙 다크</button>
+    </header>
+
+    <main id="appMain"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="하단 메뉴">
+    <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico">🏠</span><span>홈</span></button>
+    <button class="nav-btn" data-nav="dia" type="button"><span class="nav-ico">🚆</span><span>다이아</span></button>
+    <button class="nav-btn" data-nav="rules" type="button"><span class="nav-ico">📖</span><span>규정집</span></button>
+    <button class="nav-btn emerg" data-nav="emergency" type="button"><span class="nav-ico">🚨</span><span>비상</span></button>
+    <button class="nav-btn" data-nav="check" type="button"><span class="nav-ico">✅</span><span>체크</span></button>
+  </nav>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div id="modalTag" class="tag" style="margin-bottom:6px;">안내</div>
+          <h2 id="modalTitle" style="margin:0; font-size:19px;"></h2>
+        </div>
+        <button id="modalCloseBtn" class="close-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="modalBody" style="font-size:15px; line-height:1.65; color:var(--text-sub);"></div>
+    </div>
+  </div>
+
+  <script>
+    const DIAS = [
+  {
+    "id": "91001",
+    "route": "영주 → 청량리 → 영주 (중앙선)",
+    "trainType": "ITX-마음 / 무궁화",
+    "reportTime": "05:17 (예상)",
+    "leaveHomeTime": "중앙선 LTE-R 휴대",
+    "offReportTime": "13:10 (예상)",
+    "leaveWorkTime": "정비일 2026.2.28",
+    "cautions": [
+      "중앙선 LTE-R 무전기 반드시 휴대·로그인",
+      "매곡(07:24*)·석불(07:38*) 정차역 통과방지 폐색 무선교신 (자동방송 후 시행)",
+      "단양·풍기 고상홈 PSD 확인, 청량리-용문 고상홈 타는 곳 확인",
+      "#1611 청량리 10:20 도중출무"
+    ],
+    "timeline": [
+      {
+        "t": "05:57",
+        "title": "#1662 영주 출발",
+        "desc": "풍기(06:06) → 단양(06:18) → 제천(06:33) → 봉양(06:40*)"
+      },
+      {
+        "t": "06:59",
+        "title": "원주 → 서원주 → 양동",
+        "desc": "원주(06:59) → 서원주(07:06) → 삼산(07:12*) → 양동(07:18)"
+      },
+      {
+        "t": "07:24",
+        "title": "매곡* · 일신* · 석불* · 지평*",
+        "desc": "매곡(07:24* 폐색 무선교신) → 일신(07:33*) → 석불(07:38* 폐색 무선교신) → 지평(07:42*)"
+      },
+      {
+        "t": "07:48",
+        "title": "용문 → 양평 → 덕소 → 청량리",
+        "desc": "용문(07:48) → 양평(07:56) → 덕소(08:13) → 청량리(08:27 도착)"
+      },
+      {
+        "t": "10:20",
+        "title": "#1611 도중출무 (청량리)",
+        "desc": "시발점검 및 고상홈 타는 곳 확인"
+      },
+      {
+        "t": "10:40",
+        "title": "#1611 청량리 출발 → 영주",
+        "desc": "덕소(10:55)→양평(11:13)→용문(11:21)→양동(11:33)→서원주(11:42)→원주(11:49)→제천(12:13)→단양(12:30 PSD)→풍기(12:43 PSD)→영주(12:51 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91002",
+    "route": "영주 → 청량리 → 제천 (중앙선)",
+    "trainType": "ITX-마음 / 무궁화",
+    "reportTime": "09:55 (예상)",
+    "leaveHomeTime": "제천 숙박/휴게 연계",
+    "offReportTime": "21:20 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "중앙선 LTE-R 휴대 및 매곡·일신·석불·지평(*) 차내취급 확인",
+      "영주·풍기·단양 PSD 확인",
+      "#1677 지평(20:00) KTX #821 대피 — 승객 안내방송 철저",
+      "#1677 청량리 18:50 도중출무"
+    ],
+    "timeline": [
+      {
+        "t": "10:35",
+        "title": "#1602 영주 출발",
+        "desc": "풍기(10:46 PSD) → 단양(11:01 PSD) → 제천(11:19) → 원주(11:44) → 서원주(11:52)"
+      },
+      {
+        "t": "12:00",
+        "title": "양동 → 매곡* → 청량리",
+        "desc": "양동(12:00)→매곡(12:05*)→일신(12:10*)→지평(12:16*)→용문(12:22)→양평(12:29)→청량리(12:56 도착)"
+      },
+      {
+        "t": "18:50",
+        "title": "#1677 도중출무 (청량리)",
+        "desc": "반환 열차 준비"
+      },
+      {
+        "t": "19:10",
+        "title": "#1677 청량리 출발 → 제천",
+        "desc": "덕소(19:25)→양평(19:43)→용문(19:51)→지평(20:00 KTX821 대피)→석불(20:06*)→일신(20:10*)→매곡(20:15*)→양동(20:20)→서원주(20:29)→원주(20:36)→제천(21:01 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91003",
+    "route": "제천 → 대전 → 영주 (충북·경부·중앙선)",
+    "trainType": "무궁화호",
+    "reportTime": "14:46 (예상)",
+    "leaveHomeTime": "청주공항 무인역 주의",
+    "offReportTime": "23:30 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "삼탄·주덕·음성·증평·청주공항(*) 차내취급 확인",
+      "청주공항역(무인역) 정차역 통과방지 무선교신 철저",
+      "#4303 대전 19:51 도중출무"
+    ],
+    "timeline": [
+      {
+        "t": "15:26",
+        "title": "#1760 제천 출발",
+        "desc": "삼탄(15:43*)→충주(15:58)→주덕(16:06*)→음성(16:16*)→증평(16:33*)"
+      },
+      {
+        "t": "16:43",
+        "title": "청주공항* → 대전 도착",
+        "desc": "청주공항(16:43* 무인역)→오근장(16:47)→청주(16:55)→오송(17:02)→조치원(17:08)→신탄진(17:25)→대전(17:37 도착)"
+      },
+      {
+        "t": "19:51",
+        "title": "#4303 도중출무 (대전)",
+        "desc": "대전역 승무사업소(오른쪽 출구) 휴식 후 도중출무"
+      },
+      {
+        "t": "20:11",
+        "title": "#4303 대전 출발 → 영주",
+        "desc": "신탄진(20:23)→부강(20:33)→조치원(20:45)→오송(20:51)→청주(20:59)→오근장(21:07)→청주공항(21:11*)→증평(21:21)→음성(21:39)→주덕(21:49)→충주(21:59)→제천(22:30)→단양(22:48)→풍기(23:02)→영주(23:11 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91004",
+    "route": "영주 → 청량리 → 영주 / 안동→영주",
+    "trainType": "ITX-마음 / 무궁화",
+    "reportTime": "18:03 (예상)",
+    "leaveHomeTime": "심야 도착 + 익일 #1612 편승",
+    "offReportTime": "익일 07:45",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "영주(00:14) 심야 도착 후 익일 H1612(06:12) 편승 도중출무",
+      "중앙선 LTE-R 휴대 및 지평(*) 차내취급 확인"
+    ],
+    "timeline": [
+      {
+        "t": "18:43",
+        "title": "#1604 영주 출발 → 청량리",
+        "desc": "풍기(18:53)→단양(19:07)→제천(19:25)→원주(19:50)→서원주(19:58)→양동(20:08)→용문(20:21)→양평(20:29)→청량리(20:56 도착)"
+      },
+      {
+        "t": "21:40",
+        "title": "#1661 도중출무 (청량리)",
+        "desc": "야간 반환 열차 준비"
+      },
+      {
+        "t": "22:00",
+        "title": "#1661 청량리 출발 → 영주",
+        "desc": "덕소(22:15)→양평(22:33)→용문(22:41)→지평(22:46*)→양동(22:56)→서원주(23:05)→원주(23:12)→제천(23:37)→단양(23:52)→풍기(00:05)→영주(00:14 도착)"
+      },
+      {
+        "t": "익일 06:12",
+        "title": "H1612 편승 도중출무 → #1612",
+        "desc": "안동(07:06) → 영주(07:27 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91005",
+    "route": "제천 → 청량리 → 영주 (중앙선)",
+    "trainType": "무궁화 / ITX-마음",
+    "reportTime": "20:47 (도중출무)",
+    "leaveHomeTime": "청량리 숙박 후 05:58 출무",
+    "offReportTime": "익일 09:15",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1678 제천 20:47 도중출무 → 청량리 야간 도착",
+      "익일 #1601 청량리 05:58 출무, 봉양·지평(*) 차내취급 확인"
+    ],
+    "timeline": [
+      {
+        "t": "20:47",
+        "title": "#1678 도중출무 (제천)",
+        "desc": "제천역 사업소 출무 보고"
+      },
+      {
+        "t": "21:07",
+        "title": "#1678 제천 출발 → 청량리",
+        "desc": "봉양(21:15*)→원주(21:34)→서원주(21:42)→양동(21:50)→용문(22:02)→양평(22:10)→덕소(22:27)→청량리(22:40 도착)"
+      },
+      {
+        "t": "익일 05:58",
+        "title": "#1601 출무 (청량리)",
+        "desc": "청량리역 승무사업소(6층) 출무신고"
+      },
+      {
+        "t": "익일 06:38",
+        "title": "#1601 청량리 출발 → 영주",
+        "desc": "양평(07:08)→용문(07:16)→지평(07:21*)→양동(07:31)→서원주(07:40)→원주(07:47)→봉양(08:05*)→제천(08:14)→단양(08:31)→풍기(08:44)→영주(08:55 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91006",
+    "route": "영주 → 동해 → 영주 (영동선)",
+    "trainType": "무궁화호",
+    "reportTime": "07:17 (예상)",
+    "leaveHomeTime": "영주 07:57 기관차 교체",
+    "offReportTime": "19:10 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1771 영주(07:57) 기관차 교체 — 객실 내 대기 및 흔들림 주의 안내방송",
+      "양원(*) 통과주의 무선교신, 승부(*) 승강장 곡선 발빠짐 주의",
+      "도계 절연구간 방송 꺼짐 재시작 확인 / 동백산 GPS 늦음 사전 육성방송"
+    ],
+    "timeline": [
+      {
+        "t": "07:57",
+        "title": "#1771 영주 출발 (기관차교체)",
+        "desc": "봉화(08:13)→춘양(08:38)→분천(09:01)→양원(09:09* 통과주의)→승부(09:16* 곡선)"
+      },
+      {
+        "t": "09:26",
+        "title": "석포* → 철암* → 동해 도착",
+        "desc": "석포(09:26*)→철암(09:40*)→동백산(09:51*)→도계(10:08)→신기(10:25*)→동해(10:48 도착)"
+      },
+      {
+        "t": "15:34",
+        "title": "#1776 도중출무 (동해)",
+        "desc": "동해역 승무사업소 2층 출무"
+      },
+      {
+        "t": "15:54",
+        "title": "#1776 동해 출발 → 영주",
+        "desc": "신기(16:19*)→도계(16:36)→동백산(16:52)→철암(17:04*)→석포(17:20*)→승부(17:31*)→양원(17:38*)→분천(17:46)→현동(17:55*)→춘양(18:12)→봉화(18:35)→영주(18:49 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91007",
+    "route": "영주 → 태화강 → 영주 (중앙·동해선)",
+    "trainType": "ITX-마음",
+    "reportTime": "08:15 (예상)",
+    "leaveHomeTime": "태화강 휴게실 5층",
+    "offReportTime": "19:05 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "의성 PSD 확인 / 군위 정차 육성방송",
+      "아화(*) 하행 4번선 왼쪽 승강문, 상행 1번선 왼쪽 승강문 취급 주의",
+      "#1604 의성(18:04) KTX #716 대피 안내방송"
+    ],
+    "timeline": [
+      {
+        "t": "08:55",
+        "title": "#1601 영주 출발 → 태화강",
+        "desc": "안동(09:16)→의성(09:34 PSD)→군위(09:52 육성방송)→영천(10:14)→아화(10:26* 4번선 왼쪽문)→경주(10:43)→북울산(11:04)→태화강(11:13 도착)"
+      },
+      {
+        "t": "16:00",
+        "title": "#1604 도중출무 (태화강)",
+        "desc": "태화강역 5층 휴게실(사무실 옆) 도중출무"
+      },
+      {
+        "t": "16:20",
+        "title": "#1604 태화강 출발 → 영주",
+        "desc": "북울산(16:29)→경주(16:50)→아화(17:07* 1번선 왼쪽문)→영천(17:20)→군위(17:41)→의성(18:04 KTX716 대피)→안동(18:22)→영주(18:43 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91008",
+    "route": "영주 → 동해 → 영주 (91'E08)",
+    "trainType": "무궁화호",
+    "reportTime": "10:01",
+    "leaveHomeTime": "사업 10:01~21:24",
+    "offReportTime": "21:24",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "임기(*) 방송누락 육성안내, 동백산 장대터널 GPS 늦음 사전 육성방송",
+      "도계 절연구간 방송 꺼짐 재시작 확인 / #1773 동해 도착 시 5R 토글 수동→이후 자동",
+      "교행: 동점 #1774, 솔안 #1674(지연 변동), 미로 #1689",
+      "영주 21:02 도착 후 청량리 #718 KTX(21:22) 환승 고객 안내"
+    ],
+    "timeline": [
+      {
+        "t": "10:01",
+        "title": "출무신고 (영주)",
+        "desc": "MTIT·무전기·시발점검(10:21 전후)"
+      },
+      {
+        "t": "10:41",
+        "title": "#1773 영주 출발 → 동해",
+        "desc": "봉화(10:57)→춘양(11:18)→임기(11:30* 육성)→현동(11:36)→분천(11:45)→양원(11:53* 통과주의)→승부(12:00* 곡선)→석포(12:10*)→철암(12:27*)→동백산(12:38* 방송빨리)→도계(12:59 절연)→신기(13:16)→동해(13:39 도착)"
+      },
+      {
+        "t": "17:38",
+        "title": "#1778 도중출무 (동해)",
+        "desc": "동해역 승무사업소 2층 출무"
+      },
+      {
+        "t": "17:58",
+        "title": "#1778 동해 출발 → 영주",
+        "desc": "도계(18:37)→동백산(18:53* 절연+육성)→철암(19:04*)→석포(19:19*)→승부(19:30*)→양원(19:37*)→분천(19:46)→현동(19:56)→임기(20:04 육성)→춘양(20:16, 상세표 20:10 확인필요)→봉화(20:40)→영주(21:02 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91009",
+    "route": "영주 → 동대구 → 영주 (중앙·대구선)",
+    "trainType": "무궁화 / ITX",
+    "reportTime": "13:20 (예상)",
+    "leaveHomeTime": "동대구 휴게 3층",
+    "offReportTime": "19:55 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "영주·의성 PSD 확인 및 하양·동대구 환승 안내",
+      "#1777 동대구 17:26 도중출무 (동대구역 사무실 26.11.17 동대구역 4층 1번출구 쪽 이전 참고)"
+    ],
+    "timeline": [
+      {
+        "t": "14:00",
+        "title": "#1774 영주 출발 → 동대구",
+        "desc": "안동(14:21)→의성(14:39)→군위(14:56)→하양(15:28)→동대구(15:45 도착)"
+      },
+      {
+        "t": "17:26",
+        "title": "#1777 도중출무 (동대구)",
+        "desc": "홈 오른쪽 출구 3층 휴게실 / 4층 사무실"
+      },
+      {
+        "t": "17:46",
+        "title": "#1777 동대구 출발 → 영주",
+        "desc": "하양(18:03)→군위(18:34)→의성(18:51)→안동(19:09)→영주(19:32 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91010",
+    "route": "영주 → 김천 → 영주 → 안동 → 영주 (경북·중앙선)",
+    "trainType": "무궁화호",
+    "reportTime": "05:10 (예상)",
+    "leaveHomeTime": "김천-영주 잔돈 준비",
+    "offReportTime": "15:10 (예상)",
+    "leaveWorkTime": "정비일 2026.2.28",
+    "cautions": [
+      "경북선 공통: 용궁·함창 출발신호기 없음 통과주의 무선교신",
+      "상주·청리 승강장 높이차 타고내림 주의 안내방송",
+      "영주-김천 구간 현금 승객 많아 잔돈 필수 준비",
+      "동해(HEP)↔김천 객차 혼용 시 발전차 라지에이터 팬·배기팬 동작 확인(11/23 공지)"
+    ],
+    "timeline": [
+      {
+        "t": "05:50",
+        "title": "#1792 영주 출발 → 김천",
+        "desc": "예천(06:26)→개포(06:40*)→용궁(06:49*)→점촌(06:59)→함창(07:05*)→상주(07:25)→청리(07:35*)→옥산(07:43*)→김천(08:04 도착)"
+      },
+      {
+        "t": "08:54",
+        "title": "#1791 도중출무 (김천)",
+        "desc": "김천역 플랫폼 출구 왼쪽 옆 사무실"
+      },
+      {
+        "t": "09:14",
+        "title": "#1791 김천 출발 → 영주",
+        "desc": "옥산(09:36*)→청리(09:44*)→상주(09:55)→함창(10:13*)→점촌(10:19)→용궁(10:28*)→개포(10:37*)→예천(10:52)→영주(11:31 도착)"
+      },
+      {
+        "t": "12:53",
+        "title": "#1611 영주→안동 / #1614 안동→영주",
+        "desc": "영주(12:53)→안동(13:13) / 안동(14:30)→영주(14:51 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91011",
+    "route": "영주 → 김천 → 영주 → 제천 (91'E11)",
+    "trainType": "무궁화호",
+    "reportTime": "07:31",
+    "leaveHomeTime": "사업 07:31~18:30",
+    "offReportTime": "18:30",
+    "leaveWorkTime": "정비일 2026.2.28",
+    "cautions": [
+      "김천(10:36)·영주(14:05) 환승고객 매우 많음 안내 철저",
+      "김천 약 1시간 휴게(도시락 추천) — 출무요청 전화 시 20분 전 승강문 열기",
+      "상주 교행: #1794→#1791(09:57), #1793→#1796(12:31)",
+      "제천 도착 후 약 2시간 휴식 가능"
+    ],
+    "timeline": [
+      {
+        "t": "07:31",
+        "title": "출무신고 (영주)",
+        "desc": "시발점검 및 잔돈·MTIT 확인"
+      },
+      {
+        "t": "08:21",
+        "title": "#1794 영주 출발 → 김천",
+        "desc": "예천(08:57)→개포(09:11*)→용궁(09:20*)→점촌(09:30)→함창(09:36*)→상주(09:57 #1791교행)→청리(10:07*)→옥산(10:15*)→김천(10:36 도착)"
+      },
+      {
+        "t": "11:31",
+        "title": "#1793 도중출무 (김천)",
+        "desc": "출무요청 시 20분 전 승강문 개방"
+      },
+      {
+        "t": "11:51",
+        "title": "#1793 김천 출발 → 영주",
+        "desc": "옥산(12:13*)→청리(12:21*)→상주(12:31 #1796교행)→함창(12:51*)→점촌(12:57)→용궁(13:06*)→개포(13:15*)→예천(13:30)→영주(14:05 도착)"
+      },
+      {
+        "t": "14:51",
+        "title": "#1614 영주 출발 → 제천",
+        "desc": "풍기(15:00) → 단양(15:13) → 제천(15:30 도착, 상세표 15:29 확인필요)"
+      }
+    ]
+  },
+  {
+    "id": "91012",
+    "route": "영주 → 김천 → 영주 / 제천 → 안동",
+    "trainType": "무궁화호",
+    "reportTime": "10:17 (예상)",
+    "leaveHomeTime": "정비일 2026.2.28",
+    "offReportTime": "20:35 (예상)",
+    "leaveWorkTime": "경북선+중앙선 연계",
+    "cautions": [
+      "용궁·함창 출발신호기 없음 통과주의 무선교신",
+      "상주·청리 승강장 높이차 주의 안내"
+    ],
+    "timeline": [
+      {
+        "t": "10:57",
+        "title": "#1796 영주 출발 → 김천",
+        "desc": "예천(11:33)→개포(11:47*)→용궁(11:56*)→점촌(12:06)→함창(12:12*)→상주(12:32)→청리(12:42*)→옥산(12:50*)→김천(13:10 도착)"
+      },
+      {
+        "t": "14:38",
+        "title": "#1795 도중출무 (김천)",
+        "desc": "김천역 사무실 도중출무"
+      },
+      {
+        "t": "14:58",
+        "title": "#1795 김천 출발 → 영주",
+        "desc": "옥산(15:20*)→청리(15:28*)→상주(15:39)→함창(15:57*)→점촌(16:03)→용궁(16:12*)→개포(16:21*)→예천(16:36)→영주(17:13 도착)"
+      },
+      {
+        "t": "19:16",
+        "title": "#1613 제천 출발 → 안동",
+        "desc": "단양(19:32)→풍기(19:45)→영주(19:56)→안동(20:15 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91013",
+    "route": "영주 → 김천 → 영주 (경북선)",
+    "trainType": "무궁화호",
+    "reportTime": "13:26 (예상)",
+    "leaveHomeTime": "오후 경북선 왕복",
+    "offReportTime": "21:30 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "용궁·함창 출발신호기 없음 통과주의 무선교신",
+      "상주·청리 승강장 높이차 타고내림 주의 안내",
+      "야간 반환(#1797) 시 차내취급역(*) 승강문 개폐 육안 확인 철저"
+    ],
+    "timeline": [
+      {
+        "t": "14:06",
+        "title": "#1798 영주 출발 → 김천",
+        "desc": "예천(14:41)→개포(14:55*)→용궁(15:04*)→점촌(15:14)→함창(15:20*)→상주(15:40)→청리(15:50*)→옥산(15:58*)→김천(16:19 도착)"
+      },
+      {
+        "t": "18:34",
+        "title": "#1797 도중출무 (김천)",
+        "desc": "김천역 사무실 도중출무"
+      },
+      {
+        "t": "18:54",
+        "title": "#1797 김천 출발 → 영주",
+        "desc": "옥산(19:16*)→청리(19:24*)→상주(19:34)→함창(19:52*)→점촌(19:58)→용궁(20:07*)→개포(20:16*)→예천(20:31)→영주(21:07 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91014",
+    "route": "영주 → 김천 → 영주 (야간 경북선)",
+    "trainType": "무궁화호",
+    "reportTime": "15:55 (예상)",
+    "leaveHomeTime": "심야 귀소 다이아",
+    "offReportTime": "23:00 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "야간 시간대 용궁·함창 통과방지 무선교신 및 미하차 고객 확인 철저",
+      "발전차 가동 시 김천→영주 방향 매연 민원 예방 1호기만 가동"
+    ],
+    "timeline": [
+      {
+        "t": "16:35",
+        "title": "#1800 영주 출발 → 김천",
+        "desc": "예천(17:16)→개포(17:30*)→용궁(17:39*)→점촌(17:49)→함창(17:55*)→상주(18:15)→청리(18:25*)→옥산(18:33*)→김천(18:54 도착)"
+      },
+      {
+        "t": "20:03",
+        "title": "#1799 도중출무 (김천)",
+        "desc": "김천역 사무실 도중출무"
+      },
+      {
+        "t": "20:23",
+        "title": "#1799 김천 출발 → 영주",
+        "desc": "옥산(20:45*)→청리(20:53*)→상주(21:03)→함창(21:21*)→점촌(21:27)→용궁(21:36*)→개포(21:45*)→예천(22:00)→영주(22:36 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91015",
+    "route": "경주 → 영주 → 경주 (중앙·동해선)",
+    "trainType": "ITX-마음",
+    "reportTime": "07:28 (출무)",
+    "leaveHomeTime": "91016과 경주에서 연결",
+    "offReportTime": "19:15 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1602 의성(09:53) KTX #706 대피 안내방송",
+      "아화(*) 차내취급 및 승강문 위치 주의",
+      "경주역에서 91016(#1602/#1603)과 연계 운행"
+    ],
+    "timeline": [
+      {
+        "t": "07:28",
+        "title": "#1602 출무 (경주)",
+        "desc": "경주역 출무신고 및 시발점검"
+      },
+      {
+        "t": "08:39",
+        "title": "#1602 경주 출발 → 영주",
+        "desc": "아화(08:57*)→영천(09:08)→군위(09:30)→의성(09:53 KTX706 대피)→안동(10:13)→영주(10:35 도착)"
+      },
+      {
+        "t": "17:10",
+        "title": "#1603 영주 출발 → 경주",
+        "desc": "안동(17:31)→의성(17:49)→군위(18:06)→영천(18:27)→아화(18:38*)→경주(18:55 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91016",
+    "route": "부전 → 경주 → 부전 (동해선)",
+    "trainType": "ITX-마음",
+    "reportTime": "06:23 (출무)",
+    "leaveHomeTime": "부전역 운전실 적합성검사",
+    "offReportTime": "20:50 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "부전 승무적합성 검사: 플랫폼 첫 번째 엘리베이터 내려가 왼쪽 조립형 컨테이너(부전역 운전실)",
+      "91015와 경주(08:39 / 18:55)에서 연결 운행"
+    ],
+    "timeline": [
+      {
+        "t": "06:23",
+        "title": "#1602 출무 (부전)",
+        "desc": "부전역 운전실 승무적합성검사"
+      },
+      {
+        "t": "07:03",
+        "title": "#1602 부전 출발 → 경주",
+        "desc": "센텀(07:14)→신해운대(07:21)→기장(07:31)→남창(07:51)→태화강(08:08)→북울산(08:17)→경주(08:39 도착)"
+      },
+      {
+        "t": "18:55",
+        "title": "#1603 경주 출발 → 부전",
+        "desc": "북울산(19:15)→태화강(19:23)→남창(19:39)→기장(20:00)→신해운대(20:10)→센텀(20:17)→부전(20:28 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91017",
+    "route": "동해 → 영주 → 동해 (영동선)",
+    "trainType": "무궁화호",
+    "reportTime": "05:28 (출무)",
+    "leaveHomeTime": "동해 숙박 후 첫차 출무",
+    "offReportTime": "22:15 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1772 동백산(07:05) GPS 방송 늦음 — 사전 육성방송 필수",
+      "임기(*)·양원(*)·승부(*) 차내취급 및 승강장 곡선 발빠짐 주의",
+      "도계 절연구간 방송 꺼짐 재시작 확인"
+    ],
+    "timeline": [
+      {
+        "t": "05:28",
+        "title": "#1772 출무 (동해)",
+        "desc": "동해역 승무사업소 2층 출무신고"
+      },
+      {
+        "t": "06:08",
+        "title": "#1772 동해 출발 → 영주",
+        "desc": "신기(06:32*)→도계(06:49)→동백산(07:05 GPS늦음 육성)→철암(07:16*)→석포(07:31*)→승부(07:42*)→양원(07:49*)→분천(07:57)→현동(08:06*)→임기(08:13*)→춘양(08:25)→봉화(08:49)→영주(09:03 도착)"
+      },
+      {
+        "t": "18:59",
+        "title": "#1775 영주 출발 → 동해",
+        "desc": "봉화(19:15)→춘양(19:37)→임기(19:48*)→현동(19:55*)→분천(20:03)→양원(20:11*)→승부(20:18*)→석포(20:28*)→철암(20:43*)→동백산(20:54*)→도계(21:10)→신기(21:28)→동해(21:51 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91018",
+    "route": "동해 → 영주 → 동해 (영동선)",
+    "trainType": "무궁화호",
+    "reportTime": "10:22 (출무)",
+    "leaveHomeTime": "순서표 미기재(확인 필요)",
+    "offReportTime": "22:50 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1777 춘양(20:15)에서 #1778 열차 교행",
+      "양원(*) 통과주의 무선교신, 승부(*) 곡선 발빠짐 주의, 도계 절연구간 확인"
+    ],
+    "timeline": [
+      {
+        "t": "10:22",
+        "title": "#1774 출무 (동해)",
+        "desc": "동해역 승무사업소 2층 출무"
+      },
+      {
+        "t": "11:02",
+        "title": "#1774 동해 출발 → 영주",
+        "desc": "도계(11:44)→동백산(12:01)→철암(12:13*)→석포(12:28*)→승부(12:39*)→양원(12:46*)→분천(12:54)→현동(13:04*)→임기(13:12*)→춘양(13:23)→봉화(13:45)→영주(14:00 도착)"
+      },
+      {
+        "t": "19:32",
+        "title": "#1777 영주 출발 → 동해",
+        "desc": "봉화(19:50)→춘양(20:15 #1778교행)→임기(20:27*)→현동(20:34*)→분천(20:44)→양원(20:52*)→승부(21:00*)→석포(21:10*)→철암(21:24*)→동백산(21:35*)→도계(21:52)→동해(22:30 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91019",
+    "route": "동대구 → 영주 → 동대구 (대구·중앙선)",
+    "trainType": "무궁화호",
+    "reportTime": "05:25 (출무)",
+    "leaveHomeTime": "동대구 첫차 출무",
+    "offReportTime": "23:10 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "#1771 영주(07:57) 도착 후 기관차 교체 인계",
+      "야간 #1778 영주(21:02)→동대구(22:47) 복귀 시 잔류 승객 확인 철저"
+    ],
+    "timeline": [
+      {
+        "t": "05:25",
+        "title": "#1771 출무 (동대구)",
+        "desc": "동대구역 3층/4층 사업소 확인"
+      },
+      {
+        "t": "06:05",
+        "title": "#1771 동대구 출발 → 영주",
+        "desc": "하양(06:22)→군위(06:53)→의성(07:10)→안동(07:28)→영주(07:57 기관차교체)"
+      },
+      {
+        "t": "21:02",
+        "title": "#1778 영주 출발 → 동대구",
+        "desc": "안동(21:23)→의성(21:41)→군위(21:58)→하양(22:30)→동대구(22:47 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91020",
+    "route": "영주 → 대전 → 제천 → 영주 (중앙·충북선)",
+    "trainType": "무궁화호",
+    "reportTime": "05:55 (예상)",
+    "leaveHomeTime": "3개 열차 연계",
+    "offReportTime": "17:30 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "청주공항(*) 무인역 통과방지 무선교신 철저",
+      "#1757 대전 12:02 도중출무 후 제천(14:37) 도착, #1603(16:28) 영주 복귀"
+    ],
+    "timeline": [
+      {
+        "t": "06:35",
+        "title": "#4302 영주 출발 → 대전",
+        "desc": "풍기(06:45)→단양(06:59)→제천(07:17)→충주(07:45)→주덕(07:54)→음성(08:04)→증평(08:21)→청주공항(08:30*)→오근장(08:35)→청주(08:43)→오송(08:51)→조치원(08:58)→부강(09:07)→대전(09:28 도착)"
+      },
+      {
+        "t": "12:02",
+        "title": "#1757 도중출무 (대전)",
+        "desc": "대전역 승무사업소 도중출무"
+      },
+      {
+        "t": "12:22",
+        "title": "#1757 대전 출발 → 제천",
+        "desc": "신탄진(12:33)→조치원(12:54)→오송(13:00)→청주(13:08)→오근장(13:16)→청주공항(13:20*)→증평(13:29)→음성(13:46)→주덕(13:56)→충주(14:06)→삼탄(14:20*)→제천(14:37 도착)"
+      },
+      {
+        "t": "16:28",
+        "title": "#1603 제천 출발 → 영주",
+        "desc": "단양(16:45)→풍기(16:58)→영주(17:10 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91021",
+    "route": "대전 → 영주 → 대전 (충북·중앙선)",
+    "trainType": "무궁화호",
+    "reportTime": "07:14 (출무)",
+    "leaveHomeTime": "대전 출무/복귀",
+    "offReportTime": "20:40 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "청주공항(*) 무인역 통과방지 무선교신 철저",
+      "11/29 #4301 오른쪽 열림버튼 함몰 사례 참고 — 스위치 이상 시 방송실 수동취급"
+    ],
+    "timeline": [
+      {
+        "t": "07:14",
+        "title": "#4301 출무 (대전)",
+        "desc": "대전역 승무사업소 출무신고"
+      },
+      {
+        "t": "07:54",
+        "title": "#4301 대전 출발 → 영주",
+        "desc": "신탄진(08:05)→부강(08:16)→조치원(08:27)→오송(08:33)→청주(08:41)→오근장(08:49)→청주공항(08:53*)→증평(09:02)→음성(09:19)→주덕(09:29)→충주(09:39)→삼탄(09:54)→제천(10:13)→단양(10:32)→풍기(10:51)→영주(11:02 도착)"
+      },
+      {
+        "t": "17:23",
+        "title": "#4304 영주 출발 → 대전",
+        "desc": "풍기(17:33)→단양(17:47)→제천(18:05)→삼탄(18:22*)→충주(18:36)→주덕(18:45)→음성(18:55)→증평(19:12)→청주공항(19:21*)→오근장(19:25)→청주(19:33)→오송(19:40)→조치원(19:47)→부강(19:56)→신탄진(20:07)→대전(20:20 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91022",
+    "route": "제천 → 대전 → 제천 (충북선)",
+    "trainType": "무궁화호",
+    "reportTime": "05:04 (출무)",
+    "leaveHomeTime": "오전 단거리 왕복",
+    "offReportTime": "11:20 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "새벽 첫차(#1752) 제천 05:04 출무 — 전날 알람 이중 설정",
+      "청주공항(*)·삼탄(*)·주덕(*)·음성(*)·증평(*) 차내취급 확인"
+    ],
+    "timeline": [
+      {
+        "t": "05:04",
+        "title": "#1752 출무 (제천)",
+        "desc": "제천열차승무사업소 2층 출무적합성 검사"
+      },
+      {
+        "t": "05:44",
+        "title": "#1752 제천 출발 → 대전",
+        "desc": "충주(06:13)→주덕(06:21)→음성(06:31)→증평(06:48)→청주공항(06:58*)→오근장(07:02)→청주(07:10)→오송(07:17)→조치원(07:23)→신탄진(07:40)→대전(07:52 도착)"
+      },
+      {
+        "t": "08:46",
+        "title": "#1755 대전 출발 → 제천",
+        "desc": "신탄진(08:57)→조치원(09:15)→오송(09:21)→청주(09:28)→오근장(09:36)→청주공항(09:40*)→증평(09:50)→음성(10:07)→주덕(10:17)→충주(10:26)→삼탄(10:40*)→제천(10:57 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91023",
+    "route": "영주 → 분천 → 철암 → 영주 (백두대간 협곡열차)",
+    "trainType": "V-train 협곡열차 (목~월)",
+    "reportTime": "07:50 (예상)",
+    "leaveHomeTime": "목~월 운행 (화·수 미운행)",
+    "offReportTime": "18:25 (예상)",
+    "leaveWorkTime": "정비일 2025.12.30",
+    "cautions": [
+      "무인역 출발 시 무선발차 철저",
+      "양원·승부 10분 정차 후 반드시 승객 승차확인 완료 뒤 출발",
+      "선로통행금지 안내방송 철저 및 승부역 곡선 발빠짐 주의"
+    ],
+    "timeline": [
+      {
+        "t": "08:30",
+        "title": "#2511 영주 출발 → 철암",
+        "desc": "봉화(08:47)→춘양(09:15)→분천(09:59)→양원(10:21, 10분정차 승차확인)→승부(10:39, 10분정차)→철암(11:05 도착)"
+      },
+      {
+        "t": "11:35",
+        "title": "#2512 철암 출발 → 분천",
+        "desc": "승부(12:08)→양원(12:24)→분천(12:35 도착)"
+      },
+      {
+        "t": "14:05",
+        "title": "#2513 도중출무 (분천)",
+        "desc": "분천(14:25)→양원(14:45)→승부(15:03)→철암(15:30 도착)"
+      },
+      {
+        "t": "15:53",
+        "title": "#2514 철암 출발 → 영주",
+        "desc": "승부(16:24)→양원(16:37)→분천(17:00)→영주(18:01 도착)"
+      }
+    ]
+  },
+  {
+    "id": "91024",
+    "route": "영주 → 청량리 → 제천 (중앙선 ITX-마음)",
+    "trainType": "ITX-마음",
+    "reportTime": "06:47 (예상)",
+    "leaveHomeTime": "청량리 대기 길음 (1641까지)",
+    "offReportTime": "18:50 (예상)",
+    "leaveWorkTime": "정비일 2026.2.28",
+    "cautions": [
+      "ITX-마음 3호차 승강문 취급 및 보라색 닫힘 표시 확인",
+      "영주·풍기·단양 고상홈 PSD 확인",
+      "서원주(08:44) KTX #840 대피 안내방송",
+      "청량리 도착(09:47) 후 #1641(16:48 도중출무)까지 대기 시간 길음"
+    ],
+    "timeline": [
+      {
+        "t": "07:27",
+        "title": "#1612 영주 출발 → 청량리",
+        "desc": "풍기(07:36 PSD)→단양(07:49 PSD)→제천(08:07)→원주(08:31)→서원주(08:44 KTX840 대피)→양동(08:54)→용문(09:08)→양평(09:16)→덕소(09:34)→청량리(09:47 도착)"
+      },
+      {
+        "t": "16:48",
+        "title": "#1641 도중출무 (청량리)",
+        "desc": "청량리역 사업소(6층) 도중출무"
+      },
+      {
+        "t": "17:08",
+        "title": "#1641 청량리 출발 → 제천",
+        "desc": "원주(18:02) → 제천(18:26 도착)"
+      }
+    ]
+  }
+];
+
+    const RULES = [
+  {
+    "catId": "notices",
+    "catTitle": "📢 최근 1개월 밴드 공지·주의사항 (11/5~12/2)",
+    "catDesc": "영주열차 사업소 밴드 최신 공지 및 아차사고 사례",
+    "subs": [
+      {
+        "subId": "n_dec",
+        "subTitle": "12월 최신 공지 (위조승차권 · 음주검사 · 소집교육)",
+        "items": [
+          {
+            "title": "[12/2] 생성형 AI 위조 승차권 적발 및 조치사항",
+            "tag": "긴급",
+            "body": "11/29 KTX #414(오송→용산)에서 ChatGPT 등 생성형 AI로 입석 승차권을 위조한 부정승차 적발.\n• 입석·자유석·정기승차권 QR코드 검표 의무 시행\n• 검표 시 코레일톡 색상변경 기능 적극 활용\n• 적발 시 사진 등 증빙 우선 확보 → 다음 정차역 인계 및 부정승차 사실확인서 작성\n• 부가운임 30배 부과 및 철도특별사법경찰대 형사고발(유가증권위조·업무방해죄) 대상 고지"
+          },
+          {
+            "title": "[12/2] 철도종사자 음주검사 시행 예고",
+            "tag": "복무",
+            "body": "기간: 12.4(금) ~ 12.6(일)\n대상: 청량리, 서울역 사업다이아 팀장님·전무님 참고 및 철저 대비"
+          },
+          {
+            "title": "[11/27] 12월 소집교육 & 리미트객차 10157호 리모델링",
+            "tag": "교육/기술",
+            "body": "• 12월 소집교육: 12.1(화)~12.3(목) 10~12시 영열소 교양실\n• 무궁화 리미트 10157호 리모델링: 방송장치 조작 간소화, 전체 배선 정비, 승강문 개별제어반 정비 완료(활주제어유니트는 기존 타입 정비 탑재)"
+          }
+        ]
+      },
+      {
+        "subId": "n_nov",
+        "subTitle": "11월 승강문·안전·실무 주의사항",
+        "items": [
+          {
+            "title": "[11/29~30] 승강문 열림 확인 소홀 미하차 고객 발생",
+            "tag": "아차사고",
+            "body": "타 소속에서 승강문 미개방/열림 확인 소홀로 미하차 고객 연달아 발생. 승강문 취급 시 반드시 개방 상태 육안 확인 철저!\n• 11/29 #4301 오른쪽 열림버튼 함몰 사례: 당황하지 말고 다른 호차 이동 또는 방송실 수동취급 활용"
+          },
+          {
+            "title": "[11/28~12/6] 수험생 지연열차 파악 및 상황반 통보",
+            "tag": "여객",
+            "body": "주말 대입 논술·면접 기간 수험표 소지 수험생 및 동반보호자 이동 집중. 열차 지연 시 차내 수험생 파악 후 상황반 신속 통보"
+          },
+          {
+            "title": "[11/25] 비상용품함 방검복 비치 현황 조사",
+            "tag": "점검",
+            "body": "승무 시 열차 내 비상용품함 방검복 비치 유무 확인 후 승무 종료 시 보고 (예: 12535호차 비치 있음 / 없음)"
+          },
+          {
+            "title": "[11/15~20] 독감 마스크 · MTIT 페어링 · xcrew 이전",
+            "tag": "실무",
+            "body": "• 사업소 내 독감 유행 → 승무 시 마스크 착용 권장\n• MTIT-프린터 페어링: 상단 스와이프→블루투스 길게→새 기기 페어링→프린터 뒷면 바코드 오른쪽 마지막 숫자 확인\n• 구 승무원 홈페이지 종료 → https://xcrew.korail.com 일원화\n• 경북선-동해(HEP) 객차 혼용 시 발전차 라지에이터 팬·배기팬 동작 확인 철저"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "passenger",
+    "catTitle": "🎫 여객운송약관 · 운임 · 부가운임 (2026.5.29 개정)",
+    "catDesc": "연령 구분, 할인·중복할인, 부가운임, 분실·환불·지연배상",
+    "subs": [
+      {
+        "subId": "ticket_fare",
+        "subTitle": "여객 구분 · 할인 · 중복 적용 원칙",
+        "items": [
+          {
+            "title": "여객 연령 구분 및 유아 무임 기준",
+            "tag": "약관",
+            "body": "• 유아: 6세 미만 (13세 이상 보호자 1명당 좌석 미지정 유아 1명 무임, 초과 시 75% 할인/25% 징수)\n• 어린이: 6세 이상~13세 미만 (기준운임·기본할인의 50% 할인)\n• 어른: 13세 이상 / 노인(경로): 만 65세 이상"
+          },
+          {
+            "title": "할인 순서 및 중복할인 규정",
+            "tag": "운임",
+            "body": "• 계산 순서: 어른 좌석운임 → 기본할인 → 공공할인 → 영업할인\n• 원칙적으로 중복할인 불가(유리한 1개만), 단 [기본할인 + 공공할인] 및 [기본할인 + 영업할인]은 중복 가능!\n• 기본할인: 입석 15%, KTX·새마을 자유석 5%, KTX-일반 환승 30%(10~50분 이내)\n• 공공할인: 경로 30%(KTX·새마을·마음은 평일만, 무궁화는 상시), 중증장애(보호자1 포함) 50%, 경증장애 30%(무궁화·누리로 50%), 현역병 10%"
+          },
+          {
+            "title": "특실/우등실 요금 및 단수처리",
+            "tag": "계산",
+            "body": "• KTX 특실: 기준운임의 40%(최저 4,800원) / KTX-이음·청룡 우등실: 20%(최저 3,000원)\n• 운임·요금 자체: 50원 미만 버림, 50원 이상 100원 올림\n• 할인액·위약금: 50원까지 버림, 50원 초과 100원 계산"
+          }
+        ]
+      },
+      {
+        "subId": "penalty",
+        "subTitle": "부가운임 · 승차권 분실 · 환불 · 운송거절",
+        "items": [
+          {
+            "title": "부가운임 징수 기준 (1배 ~ 30배)",
+            "tag": "핵심",
+            "body": "승차구간 기준운임 + 아래 해당 부가운임 합산 징수:\n• 승차권 미소지: 1배\n• 승차권 확인 회피 또는 거부: 2배\n• 할인승차권·좌석 자격 부정사용 / 단체승차권 부정사용 / 부정승차 재차 적발: 10배\n• 승차권 위조 또는 변조(AI 위조 포함): 30배 + 형사고발"
+          },
+          {
+            "title": "승차권 분실 재발행 및 부분 미승차",
+            "tag": "MTIT",
+            "body": "• 전산 조회로 결제 내역(회원번호·카드번호 등) 확인 시: 1배 운임 재발행 후 '미사용증명' 사인 제공 → 역에서 환불 안내\n• 현금 구매 영수증 없음 / 좌석 미지정권 / 이미 사용된 표: 재발행 불가(1배 부가운임)\n• 일행 중 일부 미승차: 카드 증빙 가능 시 MTIT로 미승차 건 환불 후 원 건 보고 (현금은 역 환불 안내)"
+          },
+          {
+            "title": "지연배상 및 운송 거절·반입금지물품",
+            "tag": "배상/안전",
+            "body": "■ 열차 지연배상 (2026.8.1 시행 개정 약관 별표, KTX·일반열차 동일)\n• 20~40분 미만: 운임 12.5% / 40~60분 미만: 25% / 60~90분 미만: 50%\n• 90~120분 미만: 운임 75% / 120분 이상: 운임 100% 전액 (2026.8 상향)\n※ 제외: 천재지변·응급환자 구호·테러위협 / 20분 이상 지연 예상 시 지연보상 없음 동의 발권(제9조제4항)\n■ 출발 전 변경·구매 직후 취소 (2026년 개편)\n• 결제 후 10분 이내 & 출발 30분 전까지 위약금 면제(일 2회)\n• 코레일톡 출발 30분 전까지 위약금 없이 승차일 전후 7일 이내 동일 구간 변경 가능\n■ 운송 거절·반입금지물품 (약관 제5조 신설 포함)\n• 소음·악취 등 타인 불쾌감·위험 유발 시 운송거절·다음 정차역 하차 가능\n• 반입금지물품: 무기류, 유해화학·인화성 물질, 리튬배터리 이동수단(장애·의료용 제외)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "law_safety",
+    "catTitle": "⚖️ 철도안전법 · 여객전무 필수 법규 (2026 최신)",
+    "catDesc": "현장이탈 금지, 음주 0.02%·측정방해 금지, 여객 금지행위·녹화·퇴거권",
+    "subs": [
+      {
+        "subTitle": "사고 시 의무 · 운행중지 요청 · 음주/흡연",
+        "items": [
+          {
+            "title": "사고 시 현장이탈 금지 & 6대 후속조치 (법 제40조의2·시행규칙 제76조의8)",
+            "tag": "법정 의무",
+            "body": "■ 여객승무원 현장이탈 금지 (위반 시 과태료 1회 150 / 2회 300 / 3회 450만 원)\n1. 관제업무종사자 또는 인접 역 철도종사자에게 사고 상황 전파\n2. 열차 내 안내방송 실시 (방송장치 불량 시 확성기 사용)\n3. 여객 안전 확보를 위한 대피 조치\n4. 2차 사고 예방을 위한 차량 구름(전동) 방지 조치\n5. 필요 시 차량 비상문 개방\n6. 사상자 응급처치 및 의료기관 긴급 이송 지원\n■ 이탈 가능 예외: ① 승무원 중상 이송 ② 관제/관리책임자 이탈 통보 ③ 여객 대피 완료 후 승무원 안전 확보\n■ 운행 일시중지 요청 & 면책 (법 제40조 제2~3항): 사고·장애 징후 시 관제에 일시중지 요청 가능 (고의·중과실 없으면 민사책임 면제)"
+          },
+          {
+            "title": "음주·약물 0.02% & 측정방해 금지 (법 제41조, 2026.6.16 개정)",
+            "tag": "형사처벌",
+            "body": "• 대상: 여객승무원 포함 철도종사자 (실무수습 중인 사람 포함)\n• 여객승무원 처벌 기준: 혈중알코올농도 0.02% 이상 → 3년 이하 징역 또는 3천만 원 이하 벌금(제79조)\n• 검사 거부 금지 + 측정방해행위 금지 신설(제41조제4항): 추가 음주 및 혈중알코올농도 영향 의약품(베라파밀염산염·에리트로마이신 등) 복용 금지\n• 운영자 신고 의무 신설(제41조제5항): 적발 시 수사기관 즉시 신고 의무 (미신고 과태료 150~450만 원)\n• 철도종사자 흡연 금지(제40조의3): 과태료 1회 30 / 2회 60 / 3회 90만 원"
+          }
+        ]
+      },
+      {
+        "subTitle": "여객 금지행위 제지 · 녹음/녹화 · 퇴거조치",
+        "items": [
+          {
+            "title": "여객 금지행위 및 승무원 권한 (법 제47·49·50조)",
+            "tag": "현장권한",
+            "body": "■ 여객 금지행위 (제47조, 폭행 조항 2024.3.26 신설)\n• 출입금지장소 출입 / 비상정지버튼·출입문 임의조작 / 열차 밖 투척 / 흡연(과태료 30~90만) / 성적 수치심 유발 / 주취·약물 위해 / 폭행으로 운행 지장 초래\n■ 승무원 현장 권한\n• 제지 및 녹음·녹화·촬영 권한(제47조 제3항)\n• 직무상 지시 불이행 시 여객 과태료: 1회 300 / 2회 600 / 3회 900만 원(제82조)\n• 퇴거조치(제50조): 위해물품 휴대자, 금지행위자, 직무상 지시 불응·방해자는 열차 밖 퇴거 조치 가능 (거부·폭행 시 철도경찰대 인계)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "field_guide",
+    "catTitle": "📋 현장 승무 실무 꿀팁 & 심화 (12/2 최신 매뉴얼 37쪽)",
+    "catDesc": "TIP 18선, 휠체어·설비 조작, 캡쳐검표, 부분미승차 6대 사례, 안전운행 기술용어",
+    "subs": [
+      {
+        "subTitle": "여객전무 실무 TIP 18선 (선배·동기 노하우)",
+        "items": [
+          {
+            "title": "운행·발차·승무 TIP (1~10번)",
+            "tag": "실무 필수",
+            "body": "1. 내비게이션 앱으로 실시간 열차 위치 확인 가능\n2. 차장률: 객차 1.7 / 발전차 1.4\n3. 마지막 사람 승·하차 후 10초 대기 (갑자기 튀어나오는 여객 사고 예방)\n4. 열차 인계 시 화장실 물품 확인, 의자 회전/정리, 커튼 정리 필수\n5. 중간 휴게 1시간 이상 도중출무 / 7시간 이상 승무적합성 검사\n6. 현차 위치 MTIT 표기: 통로 기준 1·2위(하행 기준 앞/뒤), 3·4위(반대편) 명확히 기재 (예: 2호차 1위 승강문 고장)\n7. ITX 의자 틈새: 등받이-좌석 사이 끈 당기며 의자 밀면 틈새 열림 (물건 빠졌을 때)\n8. 의자 밀린다는 민원: 하단 쇄정 레버 체결 상태 확인\n9. 승하차 조회: 정차역마다 MTIT로 인원 체크 (적은 역 발빠짐·끼임 사고 주의)\n10. 발차 시각: 예정시각보다 15초 정도 여유 두고 발차 (철도 GPS 조기출발 방지)"
+          },
+          {
+            "title": "근무·연차·복지 TIP (11~18번)",
+            "tag": "인사/복지",
+            "body": "11. 대체 있을 경우 대체 타고 연차 쓰는 게 훨씬 이득!\n12. 무전 시 반드시 빨간 버튼 점등 확인 후 말하는 습관 들이기 (말 씹힘 방지)\n13. 91015, 91016 다이아: 최소 3일 전 코비스(KOVIS) ESS 출장관리에서 편승승차권 신청 (운전실 대면 교대)\n14. 철암합숙식당(010-7240-9594): 영동선 승무 시 열차번호·도착시각 미리 연락해 도시락 예약 (현금 계산)\n15. 연차 사용 규칙: 일근+박=2개, 박+박=3개, 박+일근=3개, 일근+공가=1개 / 대무나 휴근 시 최소 13시간 휴식 간격 필수\n16. 운행 지장 우려 사안은 사소해도 차량 고장내역 즉시 등록\n17. 서비스교육 매년 이수하여 서비스 역량 유지\n18. 가족승차권 등록: 코비스 ESS 복리후생→가족할인증 신청(가족관계증명서 첨부). 코레일 로그인 시 1000+사번으로 로그인하면 결제 시 가족 선택 가능"
+          }
+        ]
+      },
+      {
+        "subTitle": "차종별 설비 조작 & 휠체어 (협곡·무궁화·ITX)",
+        "items": [
+          {
+            "title": "협곡열차(V-train) 2호차 휠체어 승객 취급 & 배전반",
+            "tag": "협곡 전용",
+            "body": "■ 2호차 휠체어 승하차 순서 (5단계)\n1. 승강문 자동/수동 전환 레버를 '수동' 위치로 취급\n2. 승강문 상부 가이드레일에 체결된 볼트를 좌측으로 돌려 빼냄\n3. 승강문을 수동으로 완전 개방 후 휠체어 승객 승·하차 지원\n4. 승하차 완료 후 문을 완전히 닫고, 뺀 상부 볼트를 우측으로 돌려 확실히 체결\n5. 자동/수동 전환 레버를 다시 '자동' 위치로 원복\n■ 협곡열차 배전반 자물쇠 비번: 자물쇠 다이얼 확인 칸 제공 (직접 확인 후 입력 가능)"
+          },
+          {
+            "title": "무궁화호 승강문 총괄제어대 & 5R / 와이어 대처",
+            "tag": "무궁화 설비",
+            "body": "■ 총괄제어대 취급 위치 (속도표시등 있어야 총괄제어대!)\n• 4량 편성: 2·3호차 사이 / 2량 편성: 1·2호차 사이 (방송실 근처)\n※ 총괄제어대 아닌 일반 승강문에서 취급 시 취급 문이 그대로 닫혀 외부 조작 불가 주의!\n■ 문 안 열릴 때: 열림 스위치 점등 확인 → 승무원 제어대 수동 설정 취급 → 배전반 5R 토글 / 발전실 5R 스위치 확인\n■ 승강문 리셋 & 폐쇄:\n• 리셋: 기판 OFF → 닫힘/쇄정 소자변 공기압 공급 → 기판 ON 후 소자변 원위치\n• 폐쇄: 소자 OFF(기판 OFF 또는 비상스위치) 후 ㅡㅡㅡ에서 ㅣㅣㅡ 로 변경\n• 와이어 엉킴: 역에서 절단기 빌려 절단 후 완전 폐쇄 조치"
+          },
+          {
+            "title": "ITX-마음 승강문 오작동 대처 & DCU 리셋",
+            "tag": "ITX 설비",
+            "body": "■ 문 안 열릴 때:\n• 안/밖 비상레버 90도 제껴 전기 차단(수동 전환) 후 문 밀어 열기 또는 위쪽 열림/닫힘 버튼 2초 누름\n• 발판 나오게 하려면: 승강문 안쪽 3번째 버튼 꾸욱 누른 상태에서 열림 버튼 조작\n■ 리셋: DCU 유닛 OFF → ON\n■ 닫힘 오류: 비상레버로 전원 차단 후, 수동으로 발판 넣고 출입문 재취급"
+          }
+        ]
+      },
+      {
+        "subTitle": "여객 검표 · 캡쳐승차권 · 이례상황 대응",
+        "items": [
+          {
+            "title": "검표 원칙 & 캡쳐승차권 처리 지침",
+            "tag": "검표 지침",
+            "body": "■ 검표 원칙: 승객과 마주 보는 역방향으로 이동하며 정중히 진행 (\"실례합니다 고객님 표 확인 부탁드립니다\")\n■ 정기권: 상위 열차 정기권 소지자는 하위 열차 이용 가능\n■ 캡쳐승차권 처리 지침:\n• 좌석 캡쳐승차권: QR코드 검표 후 정당 이용객 확인 시 부가운임 면제하고 이용 안내 (향후 승차권 전달 서비스 이용 당부)\n• 입석·자유석 캡쳐: 부정승차 개연성으로 기준운임 + 부가운임 0.5배 수수. 원 승차권은 7일 이내 역 창구 반환 가능 (최저수수료 400원 공제)\n• 고의적 부정사용 및 부가운임 거부 시: 철도특별사법경찰대 즉시 인계"
+          },
+          {
+            "title": "차내 이례상황 (여객 부상 · 성범죄 · 주취자 인계)",
+            "tag": "이례 대응",
+            "body": "■ 여객 부상 발생:\n• 기관사 무전 및 관제 즉시 보고 → 고객 경위 파악 및 하차 희망역 확인\n• 특성화 카드의 개인정보동의서 & 여객 인수인계서 2부 작성 (1부 역, 1부 사무소 제출) → 종무 후 사고경위서 작성\n■ 성범죄 의심 상황: 피해자-가해자 즉시 물리적 분리 → 피해자 의사 확인 후 여객상황반 즉시 보고\n■ 역/철경의 주취자 열차 인계 거부권 (약관 제5조): 위험성·소란 우려 시 역에 운송거절 의사 밝히고 발차 유보 (던지기식 인계 불가 고지)\n■ IC칩 오류 카드: IC칩 없는 카드/오류 시 마그네틱 슬라이드 또는 삼성페이 시도, 금융보안 규정 안내 후 현금/타 카드 유도"
+          }
+        ]
+      },
+      {
+        "subTitle": "부분 미승차 증명 6대 사례 (MTIT 실무)",
+        "items": [
+          {
+            "title": "부분 미승차 증명 절차 & 6대 사례",
+            "tag": "MTIT 반환",
+            "body": "■ MTIT 경로: 메뉴 → 기타/반환 → 부분미승차증명 → 반환번호 입력 (QR 스캔 가능) → 중지역 선택 → (20분 이상 지연 시 지연도중하차 체크) → 조회 후 반환 표출\n■ 대표 6대 사례:\n1. 입석(서울~대전) 소지자가 열차 내에서 좌석(광명~대전) 구매 시: 입석 승차권 광명역 기준 '부분 미승차 확인 증명' 처리 (현금권은 역창구 반환 안내 후 서울~광명 입석 대용발매, 부가운임 면제)\n2. 입석(서울~부산) 소지자가 좌석(대전~동대구) 구매 시: 입석표 대전역 기준 부분미승차 증명, 대전~동대구 좌석표는 부산까지 구간연장\n3. 도중하차(서울~부산 표 소지자가 대전에서 하차): 대전역 기준 부분 미승차 증명 (이후 구간 미승차분 환불)\n4. 환승표(서울~오송~음성) 선행 이용 중 오송까지만 이용: 오송역 기준 후행 구간 부분 미승차 증명\n5. 선행 지연으로 후행열차 미탑승 환불: 대전역 기준 부분 미승차 증명 (지연도중하차 체크 필수)\n6. 후행 미탑승 후 타 목적지(김천구미) 구간연장: 대전역 기준 부분 미승차 증명 후, 서울~김천구미 차액 강제발매"
+          }
+        ]
+      },
+      {
+        "subTitle": "철도차량 안전운행규정 핵심 용어 (기출·상식)",
+        "items": [
+          {
+            "title": "선로·신호·제동 안전운행 기술 용어",
+            "tag": "운행 규정",
+            "body": "■ 관통제동: 삼동변 원리로 전 차량 제동관 공기압을 감압/가압하여 제동 체결\n■ 정거장 안/밖 (내방/외방): 장내신호기 또는 정거장 경계표지 안쪽이 정거장 구내\n■ 선로전환기: 대향(진입 분기, 탈선 위험 높음) vs 배향(합류 분기, 탈선 위험 낮으나 퇴행 시 탈선)\n■ 차량접촉한계표지: 표지 안쪽(내방)이 안전, 바깥쪽(외방)에 차량 유치 시 충돌 위험\n■ 안전측선: 정지위치 지나쳐도 마주 오는 열차와 정면충돌하지 않고 단독 탈선/정지되도록 설치한 대피 선로\n■ 열차 제어장치 차이:\n• ATS: 지상자 통과 시 점조식 속도 감시 (신호기 현시 속도)\n• ATP: 지상 발리스+거리 계산 연속 속도 감시 곡선\n• ATC: 궤도회로 점유 기반 후속열차 허용속도 연속 전송 (고속선)\n• KTCS-2: LTE-R 무선통신 기반 무선폐색센터(RBC) 위치 파악 연속 차내 전송"
+          },
+          {
+            "title": "모바일 승무일지 작성 요령",
+            "tag": "일지 작성",
+            "body": "■ 시발열차 승무 시:\n• 운행 전 탭: 무전감도, 운행설비시험(불법촬영 점검은 전 차대 설정, 그 외는 비상용품 보관 차대 설정)\n• 운행 중 탭: 00시 00분 시발점검 완료 입력, 특이사항 육하원칙 등록 (없으면 '특이사항 없음')\n■ 편승 열차 승무 시: 운행설비시험 불법촬영 차대 등록 및 운행 중 특이사항 입력\n■ 종무 탭: '00시 00분 종무점검 완료 (기관사 000)' 입력 후 마감"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "routine",
+    "catTitle": "📋 출무 · 시발점검 · 종무 · 모바일 승무일지",
+    "catDesc": "무궁화/ITX 표준 동선 및 MTIT 취급",
+    "subs": [
+      {
+        "subId": "routine_steps",
+        "subTitle": "출무 → 시발점검 → 종무 표준 루틴",
+        "items": [
+          {
+            "title": "출무 (기상 1시간 전 / 도중출무 30분 전)",
+            "tag": "출무",
+            "body": "• XROIS 출무 → 승무적합성검사(휴게 7시간 이상) / 도중출무(휴게 1시간 이상)\n• 휴대품: MTIT, 무전기, 의료용품, 특성화카드 바코드 (+ITX는 베른키)\n• 모바일 승무일지 휴대품 기입, 열차시각표 출력해 승강문·홈 번호 표시, 교육/전달사항 서명"
+          },
+          {
+            "title": "시발점검 (열차 출발 20분 전)",
+            "tag": "점검",
+            "body": "• 열차 최후부 관 체결 상태 & 최후부 차량만 측등 점등 확인\n• 무궁화: 3호차 배전반 배기팬 모두 작동 / ITX: 운전실 환기팬 설정\n• 승강문 양쪽 모두 열고 닫기 시험\n• 방송 차량번호 입력(/열차번호+엔터) 시험점검\n• 비상용품 확인(날짜 표시) & 후부 압력(제동관 0kb, 주공기관 0kb) 확인 후 기관사 무전\n• 출발 15, 10, 5, 3분 전 육성 안내방송 (발차는 GPS 오차 대비 예정시각 +15초 여유)"
+          },
+          {
+            "title": "종무 및 MTIT 마감",
+            "tag": "종무",
+            "body": "• 승무원실 총괄제어대 '수동' 설정 후 문 차례로 닫으며 잔류 승객 확인 → 마지막 호차 하차 후 '자동' 복귀 및 문 닫기\n• 기관사 무전: '철도 00열차 기관사님 종무 점검 이상없습니다. 수고하셨습니다'\n• MTIT 마감: 승무 기차 변경 시 반드시 마감→인쇄(1건이라도 있으면 보관 후 운용팀장 제출)→로그아웃→재로그인\n• 모바일 승무일지: 불법촬영 점검은 모든 차대 설정 등록, 그 외는 비상용품 보관 차대만 등록"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "tech",
+    "catTitle": "🚆 차종별 승강문 · 설비 · 발전차 조작",
+    "catDesc": "표시등 구분, 냉난방·화장실·발전차 리셋",
+    "subs": [
+      {
+        "subId": "door_ctrl",
+        "subTitle": "승강문 표시등 및 오작동 리셋",
+        "items": [
+          {
+            "title": "차종별 발차 전 승강문 표시등 (매우 중요)",
+            "tag": "필수",
+            "body": "• 무궁화 · KTX-이음: [열림] 표시등 → 모두 닫히면 소등 (1개라도 열리면 점등)\n• ITX-새마을 · ITX-마음(EMU-150): [닫힘] 표시등 → 모두 닫히면 점등 (ITX 운전실 화면은 보라색 표시)"
+          },
+          {
+            "title": "무궁화 승강문 리셋 & 총괄제어대 불량 시",
+            "tag": "무궁화",
+            "body": "1) DCU off → 수동으로 문 닫고(안 닫히면 비상스위치 에어 빼기, '빠캉!' 소리 확인) → DCU on\n2) 안 되면 배전반 활주방지유니트 off + 승강문 배전반 5R 스위치 off 5초 후 on → DCU 소자 당겨 리셋\n3) 총괄제어대 열림 스위치 미점등 시: 승무원 제어대 수동 설정 후 취급, 발전실/배전반 5R 스위치 확인\n4) 최종 불가 시 관제 승인 후 승강문 폐쇄 및 결박"
+          },
+          {
+            "title": "ITX-마음/새마을 승강문 & 베른키 조작",
+            "tag": "ITX",
+            "body": "• 승하차 확인 후 베른키 반시계방향 닫음 / 시계방향 발차부저\n• 문 안 열릴 때: 내외부 비상레버 90도 젖혀 수동 전환 → 밀어 열거나 위쪽 열림/닫힘 버튼 2초 누름\n• 발판: 승강문 안쪽 3번째 버튼 길게 누른 후 열림 버튼 / 리셋은 DCU 유닛 off/on"
+          }
+        ]
+      },
+      {
+        "subId": "hvac_gen",
+        "subTitle": "냉난방 · 화장실 · 발전차 조작",
+        "items": [
+          {
+            "title": "발전차 가동 및 재기동 요령 (무궁화)",
+            "tag": "발전차",
+            "body": "• 김천→영주 방향: 매연 민원 예방 위해 1호기만 가동\n• 기동 순서: 1·2호기 모두 [수동-아이들-수동] → 시동(rpm 800) → [아이들→런](1800rpm) → 급전 → [자-런-수] + 43S 가동 호기 설정\n• 정지 순서: 43A 수동 → CS1 단전 → CS2 아이들 → (20초 후) 3E 정지\n• 발전실 하얀색 서킷브레이커 및 냉각수 호스/트립 체크"
+          },
+          {
+            "title": "객실 냉난방 · 화장실 리셋",
+            "tag": "설비",
+            "body": "• 무궁화 HEP: 바람은 나오나 안 차가우면 승무원실 맞은편 배전함 최하단 5·6번 계전기 확인(겨울엔 뽑혀있어야 함)\n• ITX 냉난방: 설정온도보다 2도 낮을 때 꺼짐, 배기(fan) 항상 ON, 23도·반냉방 권장(완전자동 지양)\n• 무궁화 화장실: 개수대 맞은편 CN2 SOL trip off/on, 옆 오물처리장치 trip off/on / ITX: 화장실 배전반 E 1회 작동 후 왼쪽 위 trip 5초 후 on"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "safety",
+    "catTitle": "🛡️ 철도차량 안전운행규정 핵심 용어",
+    "catDesc": "제동, 신호, 선로전환기, 운전방식",
+    "subs": [
+      {
+        "subId": "safety_terms",
+        "subTitle": "여객전무 필수 규정 용어",
+        "items": [
+          {
+            "title": "선로전환기(대향/배향) · 차량접촉한계표지 · 안전측선",
+            "tag": "선로",
+            "body": "• 대향(할입): 탈선 위험 높음 / 배향(할출): 탈선 위험 낮으나 퇴행 시 탈선\n• 차량접촉한계표지: 바깥쪽(외방)은 차량 충돌 위험, 안쪽(내방)이 안전\n• 안전측선: 정지위치 지나도 마주 오는 열차와 충돌하지 않도록 설치한 선로\n• 유효장: 인접 선로 지장 없이 열차 정차 가능한 선로 최대 길이(m)"
+          },
+          {
+            "title": "운전보안장치 · 관통제동 · TRPS",
+            "tag": "장치",
+            "body": "• 관통제동: 모든 차량 제동 체결되도록 제동관 공기 관통(삼동변 원리)\n• TRPS(열차무선방호장치): 주변 2km 반경 열차에 정지 신호 발신\n• 양방향운전(ATC 상하선 구분 없이) / 역방향운전(ATP 반대방향 신호설비) / 반대선운전(설비 없이 반대방향)\n• 차장률: 객차 1.7 / 발전차 1.4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "catId": "broadcast",
+    "catTitle": "🎙️ 현장 안내방송 · 무선교신 표준 문안",
+    "catDesc": "출발·도착·이례상황·기관차교체·김천환승",
+    "subs": [
+      {
+        "subId": "bc_list",
+        "subTitle": "상황별 바로 읽는 방송 문안",
+        "items": [
+          {
+            "title": "출발 전(15·10·5·3분) & 리미트/종착역 안내",
+            "tag": "기본",
+            "body": "• 출발 전: '우리 열차는 00시 00분에 00역을 출발해 경유역을 거쳐 마지막 역까지 가는 무궁화/ITX 열차입니다.' (3분 전 승차권 재확인 안내)\n• 리미트 객차: '0호차 승객님께서는 진행방향 앞/뒤쪽 출입문 이용하시기 바랍니다.'"
+          },
+          {
+            "title": "기관차 교체(영주) · 김천 환승 · 교행/비상정차",
+            "tag": "상황별",
+            "body": "• 기관차 교체: '잠시 후 기관차를 연결합니다. 연결하는 동안 안전을 위해 승강문을 닫을 예정이니 객실 내에서 기다려 주시고 충격 흔들림에 유의하시기 바랍니다.'\n• 김천 환승: '대구·부산 방면은 2번홈, 대전·서울 방면은 1번홈에서 갈아타시기 바랍니다.'\n• 비상정차: '열차 보호 장치가 작동하여 비상제동하였습니다. 안전한 객실에서 잠시만 기다려 주시기 바랍니다.'"
+          },
+          {
+            "title": "발차 무선교신 표준 문구",
+            "tag": "교신",
+            "body": "• '철도 00열차, 00역 0번선 출발(주의/진행) 발차 여객전무 이상'\n• '철도 00열차, 00역 반응표시등 점등 발차 여객전무 이상' (장내신호기 없음)\n• '철도 00열차 00역 발차합시다 여객전무 이상'"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+    const EMERGENCIES = [
+  {
+    "id": "em_forgery",
+    "icon": "🪪",
+    "title": "위·변조 승차권 적발 (12/2 공지)",
+    "steps": [
+      "입석·자유석·정기권 검표 시 반드시 QR코드 스캔 + 코레일톡 색상변경 기능 확인",
+      "ChatGPT 등 생성형 AI 위조 이미지 적발 시 즉시 사진 촬영 등 증빙 확보",
+      "부정승차자에게 부가운임 30배 부과 및 철도특별사법경찰대 형사고발(유가증권위조·업무방해죄) 대상 명확히 고지",
+      "다음 정차역에 부정승차자 인계 및 부정승차 사실확인서 작성"
+    ]
+  },
+  {
+    "id": "em_door",
+    "icon": "🚪",
+    "title": "승강문 불량 · 열림버튼 함몰",
+    "steps": [
+      "무궁화: DCU off → 수동 닫기(비상스위치 에어 빼기, '빠캉!' 확인) → DCU on / 총괄제어대 불량 시 방송실 수동취급 또는 5R 스위치 확인",
+      "ITX: 내외부 비상레버 90도 젖혀 수동 개방 또는 위쪽 버튼 2초 누름 (발판은 안쪽 3번째 버튼+열림) / DCU off-on 리셋",
+      "버튼 함몰(#4301 사례): 당황하지 말고 인접 호차 이동 또는 방송실 수동취급 시행",
+      "폐쇄 필요 시 관제 승인 후 문 결박, 정차역마다 폐쇄문 앞 대기 안내 및 잔류 승객 재확인 (지연보다 미하차 방지 우선!)"
+    ]
+  },
+  {
+    "id": "em_axle",
+    "icon": "🌡️",
+    "title": "축상발열 발생 시 조치 기준",
+    "steps": [
+      "일반객차 기준: 70~100℃ 경보(서행 등 감시) / 100℃ 초과 시 열차 정지 및 차량 해방 대상",
+      "KTX-이음 기준: 78℃ 이하 정상 / 기준 초과 시 TCMS 경보 확인 및 관제·기장 즉시 통보",
+      "정차역에서 타는 냄새가 날 때: 기관사에게 무전해 제동 이상 의심되므로 air 뺄 것 제안"
+    ]
+  },
+  {
+    "id": "em_fire",
+    "icon": "🔥",
+    "title": "객실 화재 · 리튬배터리 발화",
+    "steps": [
+      "기관사 즉시 비상정차 요청 및 관제 통보",
+      "승객을 인접 객실로 신속 대피 유도 및 출입문 수동개방 대비",
+      "리튬배터리(보조배터리·전동장치) 화재 시 소화기 진화 후 다량의 물로 냉각(재발화 방지), 가능 시 방화장갑 착용 후 격리",
+      "정차 후 승객 하차 및 인원 파악"
+    ]
+  },
+  {
+    "id": "em_psd",
+    "icon": "🚧",
+    "title": "PSD(스크린도어) 오류 · 갇힘 방지",
+    "steps": [
+      "PSD 취급역(영주·풍기·단양·의성 등) 정차 시 HMI 화면뿐만 아니라 PSD-승강문 사이 승객 유무 육안 확인 철저",
+      "PSD 오류 시 기관사에게 무전('기관사님 PSD 오류로 닫고 출발하겠습니다')",
+      "승강문 비상 핸들로 승강문 개방 후 PSD 수동 조작(3호차 위치 조작함 확인) 뒤 발차"
+    ]
+  },
+  {
+    "id": "em_brake",
+    "icon": "🛑",
+    "title": "제동 · 공기압 이상 및 강제완해",
+    "steps": [
+      "후부 압력계 제동관/주공기관 압력 확인 및 기관사 즉시 교신",
+      "무궁화/ITX 갓트(차단) 요청 시 해당 대차만 차단, ITX는 각 호차 앞뒤 강제완해밸브함 레버 당긴 후 돌리기",
+      "고속선/일반선 비상제동 체결 시 객실 안내방송('열차 보호장치 작동으로 비상제동하였습니다') 즉시 송출"
+    ]
+  },
+  {
+    "id": "em_injury",
+    "icon": "🚑",
+    "title": "차내 응급환자 · 여객 부상 인계",
+    "steps": [
+      "환자 의식·호흡 확인 및 차내 의료인 탑승 여부 방송",
+      "기관사 무전 및 관제 사고 보고 → 다음 정차역 119 구급대 대기 요청",
+      "고객 사고 경위 파악 및 정차역 하차/도착역 이동 의사 확인",
+      "특성화카드 개인정보처리 동의서 & 여객인수인계서 작성(1부 역 인계, 1부 사무소 제출) + 종무 후 사고경위서 작성"
+    ]
+  },
+  {
+    "id": "em_delay",
+    "icon": "🛠️",
+    "title": "차량 고장 · 이례정차 · 수험생",
+    "steps": [
+      "기관사 즉시 교신(정차 위치·원인·예상 지연시간) 후 차내 안내방송",
+      "5분 이상 지연 시 지연 안내방송 시행, 20분 이상 지연 시 지연승낙 발권 여부 유의",
+      "수험생 이동 집중 기간 지연 시 차내 수험생 파악 및 상황반 신속 통보"
+    ]
+  }
+];
+
+    const CHECKLISTS = {
+  "pre": {
+    "title": "🌅 근무 전 · 시발점검 (20분 전)",
+    "items": [
+      {
+        "id": "pre_0",
+        "t": "XROIS 출무 · 승무적합성검사",
+        "d": "휴게 7시간↑ 적합성 / 1시간↑ 도중출무(30분 전)"
+      },
+      {
+        "id": "pre_1",
+        "t": "필수 휴대품 바코드 스캔",
+        "d": "MTIT, 무전기(중앙선 LTE-R), 의료용품, 특성화카드 (+ITX 베른키)"
+      },
+      {
+        "id": "pre_2",
+        "t": "최후부 관 체결 · 측등 · 후부압력",
+        "d": "최후부 차량만 측등 점등, 제동관·주공기관 0kb 확인"
+      },
+      {
+        "id": "pre_3",
+        "t": "배기팬(무궁화 3호차) / 환기팬(ITX)",
+        "d": "승강문 양쪽 열고 닫기 & 방송(/열차번호+) 시험점검"
+      },
+      {
+        "id": "pre_4",
+        "t": "비상용품함(방검복 포함) 확인",
+        "d": "비치 확인 및 날짜 표시 후 기관사 시발점검 종료 무전"
+      }
+    ]
+  },
+  "during": {
+    "title": "🚆 근무 중 체크",
+    "items": [
+      {
+        "id": "dur_0",
+        "t": "출발 15·10·5·3분 전 안내방송",
+        "d": "발차는 GPS 오차 대비 예정시각 +15초 여유 확인"
+      },
+      {
+        "id": "dur_1",
+        "t": "정차역 승강문·PSD 육안 확인",
+        "d": "개방상태 육안 확인 철저 (지연보다 미하차 방지 우선!)"
+      },
+      {
+        "id": "dur_2",
+        "t": "QR검표 & 코레일톡 색상변경 확인",
+        "d": "입석·자유석·정기권 QR검표 의무 (AI 위조 승차권 주의)"
+      },
+      {
+        "id": "dur_3",
+        "t": "역간 10분↑ 순회 · 15분↑ 검표",
+        "d": "모바일 승무일지 운행 중 특이사항 기록"
+      }
+    ]
+  },
+  "post": {
+    "title": "🌙 근무 후 · 종무 체크",
+    "items": [
+      {
+        "id": "pos_0",
+        "t": "총괄제어대 '수동' 후 종무검사",
+        "d": "문 차례로 닫으며 잔류 승객 확인 → 마지막 호차 하차 후 '자동'"
+      },
+      {
+        "id": "pos_1",
+        "t": "기관사 종무 무전",
+        "d": "'철도 00열차 기관사님 종무 점검 이상없습니다. 수고하셨습니다'"
+      },
+      {
+        "id": "pos_2",
+        "t": "MTIT 마감 · 인쇄물 보관",
+        "d": "열차 변경·종무 시 반드시 마감→인쇄(1건이라도 있으면 제출)→로그아웃"
+      },
+      {
+        "id": "pos_3",
+        "t": "모바일 승무일지 & 방검복 보고",
+        "d": "불법촬영 전 차대 등록 및 비상용품 방검복 유무 보고"
+      }
+    ]
+  }
+};
+
+    const TECH_DATA = [
+  {
+    "name": "무궁화호 (객차형 · 발전차)",
+    "desc": "승강문 [열림]등 소등 시 모두 닫힘. 3호차 배전반 배기팬, DCU/5R 리셋, 발전차 김천→영주 1호기만 가동(수-아이들-수 → 자-런-수)."
+  },
+  {
+    "name": "ITX-마음 (EMU-150) · 새마을",
+    "desc": "승강문 [닫힘]등 점등(화면 보라색) 시 닫힘. 베른키 반시계 닫음/시계 부저. 비상레버 90도 수동. 냉난방 설정온도 -2도에서 꺼짐(23도 반냉방 권장)."
+  },
+  {
+    "name": "KTX-이음 · 협곡열차(V-train)",
+    "desc": "KTX-이음 축상발열 78℃ 이하 정상, 승강문 열림등 소등 시 닫힘. 협곡열차(목~월) 양원·승부 10분 정차 후 승차확인·무선발차 필수."
+  }
+];
+
+    const DORM_DATA = [
+  {
+    "station": "영주 (본부)",
+    "meal": "영주 숙사 출입 비밀번호: 2409*",
+    "note": "영주열차승무사업소 관할 본부"
+  },
+  {
+    "station": "대전",
+    "meal": "대전역 오른쪽 출구 오른쪽 대전충남 본부 옆 건물(승무사업소). 3층 연결 통로로 이동 후 4층 숙사 사무실에서 방 배정 신청서 작성",
+    "note": "휴식 후 4층 사무실에서 도중출무"
+  },
+  {
+    "station": "제천",
+    "meal": "숙사: 플랫폼 올라온 후 오른쪽 연결통로(상당히 긺) 통해 차량사업소 건물 방향 이동. 숙사 오른쪽 제천열차승무사업소 2층에서 출무적합성 검사 진행. (출입비번은 밴드 제천기관차 검색)\n휴게실: 맞이방 표지 보고 계단 내려가면 2층 잠금키 2114* (구 2114*), 1층 흡연장 쪽 2021* (구 2578*)",
+    "note": "숙사 이동 통로 김, 2층 출무적합성"
+  },
+  {
+    "station": "동대구",
+    "meal": "숙사: 홈으로 올라와서 오른쪽 출구, 3층 위치 (직원 식당 비밀번호: 88777)",
+    "note": "승무사업소 동대구역 구내"
+  },
+  {
+    "station": "청량리",
+    "meal": "승무사업소: 홈으로 나와서 왼쪽으로 돌아나와 엘리베이터 6층 (3층 구내식당)\n숙사: 청량리 차량사업소 쪽 언덕 내리막길 내려오면 왼쪽 안 건물\n휴게공간: 청량리 하행선 홈 위치 코레일테크 창고 (비밀번호: 1234*)",
+    "note": "식당 3층, 사업소 6층, 홈 휴게실 1234*"
+  },
+  {
+    "station": "부전",
+    "meal": "승무적합성: 부전역 운전실(플랫폼 첫 번째 엘리베이터 타고 내려와 왼쪽으로 돌면 조립형 컨테이너)\n숙사: 부전역 나와서 오른쪽 건물 (2층 휴게실에서 도중출무)",
+    "note": "운전실 컨테이너 적합성 검사"
+  },
+  {
+    "station": "태화강",
+    "meal": "숙사: 홈 나와서 바로 오른쪽 철문 (비밀번호: 1234)\n휴게실: 5층 사무실 옆 (도중출무)\n승무적합성검사: 3층 사무실 들어가서 왼쪽에 관제실",
+    "note": "철문 비번 1234, 적합성 3층, 휴게 5층"
+  },
+  {
+    "station": "김천",
+    "meal": "역 사무실: 플랫폼 내려와서 출구 왼쪽 옆 사무실 문 (도중출무)",
+    "note": "김천~영주 경북선 잔돈 항시 준비"
+  },
+  {
+    "station": "동해",
+    "meal": "숙사: 영주 시발 열차(청수 모텔) / 동대구 시발 열차(숙사: 열차 내린 후 동해역 기준 기관차 사무소 방향으로 내려와서 가건물 돌아 안쪽 붉은 벽돌 건물, 도중출무 가능)\n승무사업소: 동해역 2층",
+    "note": "시발열차별 숙소 상이"
+  },
+  {
+    "station": "안동",
+    "meal": "따로 휴게 공간이 없으나, 회송 열차 운용이므로 열차 내에서 휴식",
+    "note": "열차 내 휴식"
+  },
+  {
+    "station": "분천",
+    "meal": "역무실 화장실 옆 건물 직원숙소 왼쪽에 인부 대기실 있음",
+    "note": "협곡열차 대기 시 활용"
+  },
+  {
+    "station": "철암 (합숙식당/도시락)",
+    "meal": "철암합숙식당 (010-7240-9594): 영동선 승무 시, 열차 번호 및 철암역 도착 시각 알려준 후 도시락 부탁 (현금 계산)",
+    "note": "영동선 필수 도시락 연락처"
+  },
+  {
+    "station": "자판기 보상 / 고객서비스",
+    "meal": "차내 자판기 고장/보상 처리 연락처 안내 및 코비스 ESS 가족승차권(1000+사번) 등록 지원",
+    "note": "자판기 및 승객 민원 대응"
+  }
+];
+
+    const NOTICES_HOME = [
+  {
+    "date": "12/02",
+    "badge": "긴급",
+    "title": "생성형 AI 위조 승차권 적발 — QR검표 의무 & 부가운임 30배·고발"
+  },
+  {
+    "date": "12/02",
+    "badge": "복무",
+    "title": "12.4(금)~12.6(일) 철도종사자 음주검사 시행 예고 (청량리·서울역)"
+  },
+  {
+    "date": "11/30",
+    "badge": "안전",
+    "title": "승강문 열림 육안 확인 철저 (미하차 고객 발생 및 #4301 버튼 함몰 사례)"
+  },
+  {
+    "date": "11/28",
+    "badge": "여객",
+    "title": "주말 논술·면접 수험생(~12/6) 열차 지연 시 파악 후 상황반 신속 통보"
+  }
+];
+
+    const state = {
+      screen: "home",
+      history: [],
+      selectedDiaIdx: Math.min(Number(localStorage.getItem("seungmu_selected_dia") || 0), 23),
+      diaTab: "summary",
+      searchQuery: "",
+      openCats: { notices: true, passenger: true },
+      openSubs: { n_dec: true, ticket_fare: true },
+      selectedEmIdx: 0,
+      checkPhase: "pre"
+    };
+
+    function getTheme() {
+      return localStorage.getItem("seungmu_theme") || "dark";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeBtn");
+      btn.textContent = theme === "dark" ? "☀️ 라이트" : "🌙 다크";
+    }
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const next = getTheme() === "dark" ? "light" : "dark";
+      localStorage.setItem("seungmu_theme", next);
+      applyTheme(next);
+    });
+
+    function navigate(screen, push = true) {
+      if (push && state.screen !== screen) {
+        state.history.push(state.screen);
+      }
+      state.screen = screen;
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      const prev = state.history.pop() || "home";
+      navigate(prev, false);
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.history = [];
+        navigate(btn.dataset.nav, false);
+      });
+    });
+
+    function openModal(tag, title, htmlBody, tagClass = "") {
+      const modalTag = document.getElementById("modalTag");
+      modalTag.textContent = tag;
+      modalTag.className = "tag " + tagClass;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = htmlBody;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", () => {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    });
+
+    document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modalBackdrop") {
+        document.getElementById("modalBackdrop").classList.remove("open");
+      }
+    });
+
+    function calcCountdown(reportHHMM) {
+      const now = new Date();
+      const [h, m] = reportHHMM.split(":").map(Number);
+      if (Number.isNaN(h)) return "익일 출무";
+      const target = new Date(now);
+      target.setHours(h, m, 0, 0);
+      if (target <= now) target.setDate(target.getDate() + 1);
+      const diff = Math.max(0, Math.floor((target - now) / 1000));
+      const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const ss = String(diff % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function flattenRules() {
+      const list = [];
+      RULES.forEach((cat) => {
+        cat.subs.forEach((sub) => {
+          sub.items.forEach((item) => {
+            list.push({ ...item, catTitle: cat.catTitle, subTitle: sub.subTitle });
+          });
+        });
+      });
+      return list;
+    }
+
+    function isChecked(id) {
+      return localStorage.getItem("seungmu_chk_" + id) === "1";
+    }
+
+    function toggleCheck(id) {
+      const next = isChecked(id) ? "0" : "1";
+      localStorage.setItem("seungmu_chk_" + id, next);
+      render();
+    }
+
+    function onHomeDiaChange(val) {
+      state.selectedDiaIdx = parseInt(val, 10) || 0;
+      localStorage.setItem("seungmu_selected_dia", state.selectedDiaIdx);
+      render();
+    }
+
+    function renderHome() {
+      const dia = DIAS[state.selectedDiaIdx];
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "short" });
+      const clockStr = now.toTimeString().slice(0, 8);
+
+      return `
+        <div class="grid-2">
+          <div>
+            <section class="card">
+              <div class="hero-top">
+                <div>
+                  <div class="date-line">${dateStr} · 한국 표준시</div>
+                  <div id="liveClock" class="live-clock mono">${clockStr}</div>
+                </div>
+                <div class="weather-pill">
+                  <div class="weather-main">☀️ 포항 · 맑음 8°</div>
+                  <div class="weather-sub">예시 날씨</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div style="margin-bottom:12px;">
+                <label for="homeDiaSelect" class="muted" style="font-weight:800; font-size:13px; display:block; margin-bottom:6px;">
+                  🗓️ 오늘 근무 다이아 선택 (${DIAS.length}개 노선)
+                </label>
+                <select id="homeDiaSelect" class="input" style="font-size:15px; font-weight:700; padding:10px 12px; border-radius:10px; border:2px solid var(--accent); background:var(--card-bg); color:var(--text);" onchange="onHomeDiaChange(this.value)">
+                  ${DIAS.map((d, idx) => `
+                    <option value="${idx}" ${idx === state.selectedDiaIdx ? "selected" : ""}>
+                      ${d.id} · ${d.route} (${d.trainType})
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+
+              <div class="dia-header" style="padding-top:4px; border-top:1px dashed var(--border);">
+                <div>
+                  <div class="dia-badge">🚆 ${dia.id} <span class="tag">${dia.trainType}</span></div>
+                  <div class="muted" style="margin-top:4px; font-weight:600;">${dia.route}</div>
+                </div>
+              </div>
+
+              <div class="countdown-box">
+                <div>
+                  <div class="countdown-label">⏰ 출무신고까지 남은 시간</div>
+                  <div class="muted" style="font-size:12px;">늦지 않게 여유 출발하세요!</div>
+                </div>
+                <div id="liveCountdown" class="countdown-val mono">${calcCountdown(dia.reportTime)}</div>
+              </div>
+
+              <div class="time-grid">
+                <div class="time-cell highlight">
+                  <div class="time-cell-label">🔔 출무신고</div>
+                  <div class="time-cell-val mono">${dia.reportTime}</div>
+                </div>
+                <div class="time-cell highlight">
+                  <div class="time-cell-label">🏠 출근 가능 (집 출발)</div>
+                  <div class="time-cell-val mono">${dia.leaveHomeTime}</div>
+                </div>
+                <div class="time-cell">
+                  <div class="time-cell-label">📋 퇴근 보고</div>
+                  <div class="time-cell-val mono">${dia.offReportTime}</div>
+                </div>
+                <div class="time-cell">
+                  <div class="time-cell-label">🏁 퇴근 가능</div>
+                  <div class="time-cell-val mono">${dia.leaveWorkTime}</div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" type="button" onclick="navigate('dia')">
+                다이아 상세 · 근무표 · 주의점 보기 ›
+              </button>
+            </section>
+          </div>
+
+          <div>
+            <section class="card">
+              <div class="search-row" style="margin-bottom:0;">
+                <input id="homeSearchInput" class="input" type="search" placeholder="🔍 규정 · 조치 통합 검색 (예: 부정승차, 승강문)" value="${state.searchQuery}" />
+                <button class="btn btn-primary" style="width:auto; min-width:74px;" type="button" id="homeSearchBtn">검색</button>
+              </div>
+            </section>
+
+            <button class="emergency-banner" type="button" onclick="navigate('emergency')">
+              <div>
+                <div style="font-size:17px; font-weight:900; color:var(--danger);">🚨 비상시 조치 · 긴급 다이얼</div>
+                <div class="muted" style="margin-top:2px;">차량고장 · 응급환자 · 관제실 연결 (1탭)</div>
+              </div>
+              <span style="font-size:22px; font-weight:900;">›</span>
+            </button>
+
+            <section class="menu-grid">
+              <button class="menu-tile" type="button" onclick="navigate('dia')">
+                <span class="menu-icon">🚆</span>
+                <div><div class="menu-title">오늘 다이아</div><div class="menu-sub">3종 예시 · 근무표</div></div>
+              </button>
+              <button class="menu-tile" type="button" onclick="navigate('rules')">
+                <span class="menu-icon">📖</span>
+                <div><div class="menu-title">규정집</div><div class="menu-sub">아코디언 · 즐겨찾기</div></div>
+              </button>
+              <button class="menu-tile" type="button" onclick="navigate('check')">
+                <span class="menu-icon">✅</span>
+                <div><div class="menu-title">근무 체크</div><div class="menu-sub">전 · 중 · 후 점검</div></div>
+              </button>
+              <button class="menu-tile" type="button" onclick="navigate('tech')">
+                <span class="menu-icon">⚙️</span>
+                <div><div class="menu-title">기술관련</div><div class="menu-sub">무궁화 · ITX · 누리로</div></div>
+              </button>
+              <button class="menu-tile" type="button" onclick="navigate('dorm')">
+                <span class="menu-icon">🛌</span>
+                <div><div class="menu-title">숙사 · 식사</div><div class="menu-sub">역별 안내 (예시)</div></div>
+              </button>
+              <button class="menu-tile" type="button" onclick="navigate('memo')">
+                <span class="menu-icon">📝</span>
+                <div><div class="menu-title">메모장</div><div class="menu-sub">내 메모 자동저장</div></div>
+              </button>
+              <button class="menu-tile" style="grid-column: 1 / -1; min-height:68px; flex-direction:row; align-items:center;" type="button" onclick="navigate('contacts')">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="menu-icon">📞</span>
+                  <div><div class="menu-title">비상 연락처</div><div class="menu-sub">본체 앱에서 직접 입력 (예시)</div></div>
+                </div>
+                <span style="font-size:20px; font-weight:800;">›</span>
+              </button>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDia() {
+      const dia = DIAS[state.selectedDiaIdx];
+      const switcher = DIAS.map((d, i) => `
+        <button class="chip-btn ${i === state.selectedDiaIdx ? "active" : ""}" type="button" onclick="state.selectedDiaIdx=${i}; render();">
+          ${d.id}
+        </button>
+      `).join("");
+
+      let tabBody = "";
+      if (state.diaTab === "summary") {
+        tabBody = `
+          <div class="countdown-box">
+            <div class="countdown-label">⏰ 출무신고까지 남은 시간</div>
+            <div id="liveCountdown" class="countdown-val mono">${calcCountdown(dia.reportTime)}</div>
+          </div>
+          <div class="time-grid">
+            <div class="time-cell highlight"><div class="time-cell-label">🔔 출무신고</div><div class="time-cell-val mono">${dia.reportTime}</div></div>
+            <div class="time-cell highlight"><div class="time-cell-label">🏠 출근 가능</div><div class="time-cell-val mono">${dia.leaveHomeTime}</div></div>
+            <div class="time-cell"><div class="time-cell-label">📋 퇴근 보고</div><div class="time-cell-val mono">${dia.offReportTime}</div></div>
+            <div class="time-cell"><div class="time-cell-label">🏁 퇴근 가능</div><div class="time-cell-val mono">${dia.leaveWorkTime}</div></div>
+          </div>
+        `;
+      } else if (state.diaTab === "timeline") {
+        tabBody = dia.timeline.map((row) => `
+          <div class="timeline-item">
+            <div class="timeline-time mono">${row.t}</div>
+            <div>
+              <div style="font-weight:800; font-size:15px;">${row.title}</div>
+              <div class="muted">${row.desc}</div>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        tabBody = dia.cautions.map((c, idx) => `
+          <div class="step-row">
+            <span class="step-num" style="background:var(--warn);">${idx + 1}</span>
+            <div style="font-size:15px; font-weight:600;">${c}</div>
+          </div>
+        `).join("");
+      }
+
+      return `
+        <div class="dia-switcher">${switcher}</div>
+        <section class="card">
+          <div style="margin-bottom:12px;">
+            <div class="dia-badge">🚆 ${dia.id} <span class="tag">${dia.trainType}</span></div>
+            <div class="muted" style="margin-top:4px;">${dia.route}</div>
+          </div>
+          <div class="seg-tabs">
+            <button class="seg-tab ${state.diaTab === "summary" ? "active" : ""}" type="button" onclick="state.diaTab='summary'; render();">요약</button>
+            <button class="seg-tab ${state.diaTab === "timeline" ? "active" : ""}" type="button" onclick="state.diaTab='timeline'; render();">근무표</button>
+            <button class="seg-tab ${state.diaTab === "cautions" ? "active" : ""}" type="button" onclick="state.diaTab='cautions'; render();">주의점</button>
+          </div>
+          ${tabBody}
+        </section>
+      `;
+    }
+
+    function renderRules() {
+      const all = flattenRules();
+      const q = state.searchQuery.trim().toLowerCase();
+      const quickChips = all.filter((r) => r.quick).map((r) => `
+        <button class="chip-btn" type="button" onclick="showRule('${r.id}')">⭐ ${r.title}</button>
+      `).join("");
+
+      let listHtml = "";
+      if (q) {
+        const matched = all.filter((r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.body.toLowerCase().includes(q) ||
+          r.catTitle.toLowerCase().includes(q) ||
+          r.subTitle.toLowerCase().includes(q)
+        );
+        listHtml = `
+          <section class="card">
+            <div style="font-weight:800; margin-bottom:8px;">검색 결과 ${matched.length}건</div>
+            ${matched.length ? matched.map((r) => `
+              <button class="rule-item-btn" type="button" onclick="showRule('${r.id}')">
+                <div>
+                  <div style="font-weight:700; color:var(--text);">${r.title}</div>
+                  <div class="muted" style="font-size:12px;">${r.catTitle} › ${r.subTitle}</div>
+                </div>
+                <span>›</span>
+              </button>
+            `).join("") : `<div class="muted" style="padding:12px 0;">일치하는 규정이 없습니다.</div>`}
+          </section>
+        `;
+      } else {
+        listHtml = RULES.map((cat) => {
+          const isOpen = !!state.openCats[cat.catId];
+          const subsHtml = cat.subs.map((sub) => {
+            const subOpen = !!state.openSubs[sub.subId];
+            return `
+              <div class="sub-group">
+                <button class="sub-head" type="button" onclick="state.openSubs['${sub.subId}']=!state.openSubs['${sub.subId}']; render();">
+                  <span>${sub.subTitle} (${sub.items.length})</span>
+                  <span>${subOpen ? "▾" : "▸"}</span>
+                </button>
+                ${subOpen ? sub.items.map((item) => `
+                  <button class="rule-item-btn" type="button" onclick="showRule('${item.id}')">
+                    <span>${item.title}</span>
+                    <span>›</span>
+                  </button>
+                `).join("") : ""}
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="acc-group">
+              <button class="acc-head" type="button" onclick="state.openCats['${cat.catId}']=!state.openCats['${cat.catId}']; render();">
+                <div>
+                  <div>${cat.catTitle}</div>
+                  <div class="muted" style="font-weight:500;">${cat.catDesc}</div>
+                </div>
+                <span>${isOpen ? "▾" : "▸"}</span>
+              </button>
+              ${isOpen ? `<div class="acc-body">${subsHtml}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      return `
+        <section class="card">
+          <div class="search-row" style="margin-bottom:10px;">
+            <input id="ruleSearchInput" class="input" type="search" placeholder="🔍 통합 검색 (부정승차, 환불, 승강문, 축상...)" value="${state.searchQuery}" />
+            ${q ? `<button class="btn btn-secondary" style="width:auto;" type="button" onclick="state.searchQuery=''; render();">초기화</button>` : ""}
+          </div>
+          <div class="muted" style="font-weight:700; margin-bottom:6px;">⚡ 자주 찾는 규정 (1탭 바로가기)</div>
+          <div class="dia-switcher" style="margin-bottom:0;">${quickChips}</div>
+        </section>
+        ${listHtml}
+      `;
+    }
+
+    function showRule(id) {
+      const r = flattenRules().find((x) => x.id === id);
+      if (!r) return;
+      openModal(`${r.catTitle} › ${r.subTitle}`, r.title, `<p style="margin:0;">${r.body}</p>`);
+    }
+
+    function renderEmergency() {
+      const em = EMERGENCIES[state.selectedEmIdx];
+      const chips = EMERGENCIES.map((e, i) => `
+        <button class="chip-btn ${i === state.selectedEmIdx ? "active" : ""}" style="${i === state.selectedEmIdx ? "background:var(--danger); border-color:var(--danger);" : ""}" type="button" onclick="state.selectedEmIdx=${i}; render();">
+          ${e.icon} ${e.title}
+        </button>
+      `).join("");
+
+      return `
+        <div class="dial-grid">
+          <button class="dial-card" type="button" onclick="openModal('긴급 전화 (예시)', '📞 관제실 즉시 통화', '<p>실제 본체 앱에서는 저장하신 <strong>관제실 직통 번호</strong>로 바로 연결됩니다.</p><p class=muted>미리보기에는 개인정보 보호를 위해 실제 번호가 들어있지 않습니다.</p>', 'danger')">
+            <div class="dial-title">📞 관제실 즉시 통화</div>
+            <div class="dial-sub">고정 긴급 다이얼 (예시)</div>
+          </button>
+          <button class="dial-card" type="button" onclick="openModal('긴급 전화 (예시)', '📞 기관사 연결', '<p>실제 본체 앱에서는 <strong>당무 기관사 직통/무전 연락처</strong>로 즉시 연결됩니다.</p>', 'danger')">
+            <div class="dial-title">📞 기관사 연결</div>
+            <div class="dial-sub">차내 비상 교신 (예시)</div>
+          </button>
+        </div>
+
+        <div class="dia-switcher">${chips}</div>
+
+        <section class="card">
+          <h2 style="margin:0 0 12px; font-size:18px;">${em.icon} ${em.title} 대응 절차</h2>
+          ${em.steps.map((s, idx) => `
+            <div class="step-row">
+              <span class="step-num">${idx + 1}</span>
+              <div style="font-size:15px; font-weight:700;">${s}</div>
+            </div>
+          `).join("")}
+        </section>
+      `;
+    }
+
+    function renderCheck() {
+      const phase = CHECKLISTS[state.checkPhase];
+      const doneCount = phase.items.filter((x) => isChecked(x.id)).length;
+      const allDone = doneCount === phase.items.length;
+
+      return `
+        <div class="seg-tabs">
+          <button class="seg-tab ${state.checkPhase === "pre" ? "active" : ""}" type="button" onclick="state.checkPhase='pre'; render();">근무 전</button>
+          <button class="seg-tab ${state.checkPhase === "during" ? "active" : ""}" type="button" onclick="state.checkPhase='during'; render();">근무 중</button>
+          <button class="seg-tab ${state.checkPhase === "post" ? "active" : ""}" type="button" onclick="state.checkPhase='post'; render();">근무 후</button>
+        </div>
+
+        ${allDone ? `
+          <div class="congrats-banner">
+            <span style="font-size:24px;">☕✨</span>
+            <div>${phase.title} 완료! 오늘도 안전운행 수고하셨어요!</div>
+          </div>
+        ` : ""}
+
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="margin:0; font-size:18px;">${phase.title}</h2>
+            <span class="tag ${allDone ? "ok" : ""}">${doneCount} / ${phase.items.length}</span>
+          </div>
+          ${phase.items.map((item) => {
+            const done = isChecked(item.id);
+            return `
+              <div class="check-row ${done ? "done" : ""}" onclick="toggleCheck('${item.id}')">
+                <div class="check-box">${done ? "✓" : ""}</div>
+                <div>
+                  <div style="font-weight:800; font-size:15px;">${item.t}</div>
+                  <div class="muted">${item.d}</div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+          <button class="btn btn-secondary" type="button" onclick="clearPhaseChecks()">현재 단계 체크 초기화</button>
+        </section>
+      `;
+    }
+
+    function clearPhaseChecks() {
+      CHECKLISTS[state.checkPhase].items.forEach((item) => {
+        localStorage.setItem("seungmu_chk_" + item.id, "0");
+      });
+      render();
+    }
+
+    function renderTech() {
+      return TECH_DATA.map((t) => `
+        <section class="card">
+          <div style="font-size:17px; font-weight:800; margin-bottom:6px;">⚙️ ${t.name}</div>
+          <div class="muted" style="font-size:14px;">${t.desc}</div>
+        </section>
+      `).join("");
+    }
+
+    function renderDorm() {
+      return DORM_DATA.map((d) => `
+        <section class="card">
+          <div style="font-size:17px; font-weight:800; margin-bottom:6px;">🛌 ${d.station}</div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:4px;">🍽️ ${d.meal}</div>
+          <div class="muted">${d.note}</div>
+        </section>
+      `).join("");
+    }
+
+    function renderMemo() {
+      const saved = localStorage.getItem("seungmu_memo") || "";
+      return `
+        <section class="card">
+          <div style="font-size:17px; font-weight:800; margin-bottom:8px;">📝 내 승무 메모장</div>
+          <div class="muted" style="margin-bottom:10px;">입력하시는 내용은 기기에 자동 저장됩니다.</div>
+          <textarea id="memoArea" class="input" placeholder="인계 메모, 주의할 구간, 개인 기록을 적어두세요.">${saved}</textarea>
+        </section>
+      `;
+    }
+
+    function renderContacts() {
+      return `
+        <section class="card">
+          <div style="font-size:17px; font-weight:800; margin-bottom:8px;">📞 비상 연락처 (예시)</div>
+          <div class="muted" style="margin-bottom:12px;">실제 연락처는 보안상 비워두었으며, 본체 앱에서 직접 등록하실 수 있습니다.</div>
+          <div class="time-cell" style="margin-bottom:10px;"><div class="time-cell-label">운전관제실</div><div style="font-weight:700;">본체 앱에서 직접 입력</div></div>
+          <div class="time-cell" style="margin-bottom:10px;"><div class="time-cell-label">소속 승무사업소</div><div style="font-weight:700;">본체 앱에서 직접 입력</div></div>
+          <div class="time-cell"><div class="time-cell-label">차량 응급지원</div><div style="font-weight:700;">본체 앱에서 직접 입력</div></div>
+        </section>
+      `;
+    }
+
+    const TITLES = {
+      home: "🚆 승무 비서",
+      dia: "🚆 오늘 다이아",
+      rules: "📖 승무 규정집",
+      emergency: "🚨 비상시 조치",
+      check: "✅ 근무 체크",
+      tech: "⚙️ 기술관련",
+      dorm: "🛌 숙사 · 식사",
+      memo: "📝 메모장",
+      contacts: "📞 비상 연락처"
+    };
+
+    function render() {
+      document.getElementById("pageTitle").textContent = TITLES[state.screen] || "🚆 승무 비서";
+      document.getElementById("backBtn").style.display = state.screen === "home" ? "none" : "inline-flex";
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === state.screen);
+      });
+
+      const main = document.getElementById("appMain");
+      if (state.screen === "home") main.innerHTML = renderHome();
+      else if (state.screen === "dia") main.innerHTML = renderDia();
+      else if (state.screen === "rules") main.innerHTML = renderRules();
+      else if (state.screen === "emergency") main.innerHTML = renderEmergency();
+      else if (state.screen === "check") main.innerHTML = renderCheck();
+      else if (state.screen === "tech") main.innerHTML = renderTech();
+      else if (state.screen === "dorm") main.innerHTML = renderDorm();
+      else if (state.screen === "memo") main.innerHTML = renderMemo();
+      else if (state.screen === "contacts") main.innerHTML = renderContacts();
+
+      bindDynamicEvents();
+    }
+
+    function bindDynamicEvents() {
+      const homeSearchInput = document.getElementById("homeSearchInput");
+      const homeSearchBtn = document.getElementById("homeSearchBtn");
+      if (homeSearchInput && homeSearchBtn) {
+        const goSearch = () => {
+          state.searchQuery = homeSearchInput.value;
+          navigate("rules");
+        };
+        homeSearchBtn.addEventListener("click", goSearch);
+        homeSearchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") goSearch();
+        });
+      }
+
+      const ruleSearchInput = document.getElementById("ruleSearchInput");
+      if (ruleSearchInput) {
+        ruleSearchInput.addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const reInput = document.getElementById("ruleSearchInput");
+          if (reInput) {
+            reInput.focus();
+            reInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const memoArea = document.getElementById("memoArea");
+      if (memoArea) {
+        memoArea.addEventListener("input", (e) => {
+          localStorage.setItem("seungmu_memo", e.target.value);
+        });
+      }
+    }
+
+    setInterval(() => {
+      const clock = document.getElementById("liveClock");
+      if (clock) clock.textContent = new Date().toTimeString().slice(0, 8);
+      const cd = document.getElementById("liveCountdown");
+      if (cd) cd.textContent = calcCountdown(DIAS[state.selectedDiaIdx].reportTime);
+    }, 1000);
+
+    applyTheme(getTheme());
+    render();
+  </script>
+</body>
+</html>
