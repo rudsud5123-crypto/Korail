@@ -65,8 +65,9 @@
     }
 
     .mono {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
     }
 
     .preview-banner {
@@ -276,9 +277,10 @@
     }
 
     .countdown-val {
-      font-size: 26px;
-      font-weight: 900;
+      font-size: 22px;
+      font-weight: 800;
       color: var(--accent);
+      white-space: nowrap;
     }
 
     .time-grid {
@@ -308,14 +310,16 @@
     }
 
     .time-cell-val {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--text);
+      line-height: 1.25;
+      word-break: keep-all;
     }
 
     .time-cell.highlight .time-cell-val {
-      font-size: 27px;
-      font-weight: 900;
+      font-size: 21px;
+      font-weight: 800;
       color: var(--primary);
     }
 
@@ -2382,11 +2386,15 @@
     });
 
     function calcCountdown(reportHHMM) {
+      const match = String(reportHHMM || "").match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!match) return "--:--:--";
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      const s = Number(match[3] || 0);
+      if (Number.isNaN(h) || Number.isNaN(m) || h > 23 || m > 59) return "--:--:--";
       const now = new Date();
-      const [h, m] = reportHHMM.split(":").map(Number);
-      if (Number.isNaN(h)) return "익일 출무";
       const target = new Date(now);
-      target.setHours(h, m, 0, 0);
+      target.setHours(h, m, s, 0);
       if (target <= now) target.setDate(target.getDate() + 1);
       const diff = Math.max(0, Math.floor((target - now) / 1000));
       const hh = String(Math.floor(diff / 3600)).padStart(2, "0");
